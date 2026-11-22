@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { Page, PageHeader, PageTitle, PageDescription, PageBody, Card, Badge, Button, Input } from '@blinkdotnew/ui'
 import {
-  Shield, Activity, Users, AlertTriangle, Clock, Search, Download,
+  Shield, Activity, Users, AlertTriangle, Search, Download,
   ChevronDown, ChevronUp, Eye, X, Calendar, RefreshCw, FileText,
   TrendingUp, Lock, Unlock, UserPlus, Trash2, Settings, BookOpen,
-  BarChart3, Zap, Play, Pause
+  Zap, Play
 } from 'lucide-react'
 import {
   getAuditLogsFiltered,
@@ -18,39 +18,13 @@ import {
   type UserSessionEntry,
   type AuditAnalysisEntry,
 } from '../../lib/supabase'
-
-type PeriodFilter = '24h' | '7d' | '30d' | 'all' | 'custom'
-
-function getDateRange(period: PeriodFilter, customFrom?: string, customTo?: string): { from: string | null; to: string | null } {
-  const now = new Date()
-  switch (period) {
-    case '24h':
-      return { from: new Date(now.getTime() - 24 * 3600000).toISOString(), to: now.toISOString() }
-    case '7d':
-      return { from: new Date(now.getTime() - 7 * 86400000).toISOString(), to: now.toISOString() }
-    case '30d':
-      return { from: new Date(now.getTime() - 30 * 86400000).toISOString(), to: now.toISOString() }
-    case 'custom':
-      return { from: customFrom || null, to: customTo ? customTo + 'T23:59:59Z' : null }
-    default:
-      return { from: null, to: null }
-  }
-}
-
-function formatDuration(seconds: number | null): string {
-  if (!seconds) return '0m'
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  if (h > 0) return `${h}h ${m}m`
-  return `${m}m`
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString('es-PE', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  })
-}
+import {
+  getDateRange,
+  formatAuditDuration as formatDuration,
+  formatAuditDate as formatDate,
+  type PeriodFilter,
+} from '../../lib/dateUtils'
+import { createSimplePdf } from '../../lib/pdfExport'
 
 const ACTION_LABELS: Record<string, string> = {
   login: 'Inicio de sesion',
@@ -158,7 +132,7 @@ export function AdminAuditPage() {
       search: search || undefined,
     })
     setLogs(result)
-    if (result.length > 0 && result[0].total_count != null) {
+    if (result.length > 0 && result[0].total_count !== null && result[0].total_count !== undefined) {
       setTotalLogs(result[0].total_count)
     } else {
       setTotalLogs(0)
@@ -176,22 +150,23 @@ export function AdminAuditPage() {
     setModules(m)
   }, [])
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      setError(null)
-      try {
-        await Promise.all([loadStats(), loadLogs(), loadSessions(), loadFilters()])
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Error al cargar datos de auditoria'
-        setError(message)
-        console.error('Error loading audit data:', err)
-      } finally {
-        setLoading(false)
-      }
+  const loadAll = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      await Promise.all([loadStats(), loadLogs(), loadSessions(), loadFilters()])
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Error al cargar datos de auditoria'
+      setError(message)
+      console.error('Error loading audit data:', err)
+    } finally {
+      setLoading(false)
     }
-    load()
   }, [loadStats, loadLogs, loadSessions, loadFilters])
+
+  useEffect(() => {
+    void loadAll()
+  }, [loadAll])
 
   useEffect(() => {
     if (period !== 'custom') {
@@ -207,6 +182,12 @@ export function AdminAuditPage() {
     if (searchTimeout.current) clearTimeout(searchTimeout.current)
     searchTimeout.current = setTimeout(() => setSearch(value), 400)
   }
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeout.current) clearTimeout(searchTimeout.current)
+    }
+  }, [])
 
   const handleRunAudit = async () => {
     setLoadingAudit(true)
@@ -270,7 +251,7 @@ export function AdminAuditPage() {
   }
 
   const handleExportPDF = () => {
-    const content = [
+    const lines = [
       'REPORTE DE AUDITORIA - AscensoCIM Peru',
       `Fecha: ${new Date().toLocaleString('es-PE')}`,
       `Periodo: ${period === 'all' ? 'Todo el historial' : period === '24h' ? 'Ultimas 24 horas' : period === '7d' ? 'Ultimos 7 dias' : period === '30d' ? 'Ultimos 30 dias' : 'Personalizado'}`,
@@ -281,11 +262,11 @@ export function AdminAuditPage() {
       ...logs.map(l =>
         `${formatDate(l.created_at)} | ${l.user_email} | ${l.user_role || '-'} | ${actionLabel(l.action)} | ${l.module || '-'} | ${l.status} | ${l.ip_address || '-'} | ${l.admin_email || '-'}`
       )
-    ].join('\n')
-    downloadFile(content, 'auditoria.txt', 'text/plain')
+    ]
+    downloadFile(createSimplePdf(lines), 'auditoria.pdf', 'application/pdf')
   }
 
-  function downloadFile(content: string, filename: string, type: string) {
+  function downloadFile(content: BlobPart, filename: string, type: string) {
     const blob = new Blob([content], { type })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -329,21 +310,7 @@ export function AdminAuditPage() {
               <AlertTriangle size={48} className="mx-auto text-red-500 mb-4" />
               <h3 className="text-lg font-semibold mb-2">Error al cargar datos</h3>
               <p className="text-sm text-muted-foreground mb-4">{error}</p>
-              <Button onClick={() => {
-                setLoading(true)
-                setError(null)
-                const load = async () => {
-                  try {
-                    await Promise.all([loadStats(), loadLogs(), loadSessions(), loadFilters()])
-                  } catch (err: unknown) {
-                    const message = err instanceof Error ? err.message : 'Error al cargar datos de auditoria'
-                    setError(message)
-                  } finally {
-                    setLoading(false)
-                  }
-                }
-                load()
-              }} variant="outline" className="gap-2">
+              <Button onClick={() => void loadAll()} variant="outline" className="gap-2">
                 <RefreshCw size={16} />
                 Reintentar
               </Button>

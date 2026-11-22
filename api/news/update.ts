@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { requireAdmin, getServiceClient } from './auth'
+import { requireAdmin, getServiceClient } from '../../src/lib/server/auth'
+import { normalizeNewsStatus, publicationPatch } from '../../src/lib/fase2'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -10,28 +11,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!user) return
 
   try {
-    const { newsId, title, summary, content, category, status, is_pdf_public, sort_order } = req.body
+    const body = (req.body ?? {}) as Record<string, unknown>
+    const { newsId, title, summary, content, category, author, status, is_pdf_public, sort_order } =
+      body
 
-    if (!newsId) {
+    if (typeof newsId !== 'string' || !newsId.trim()) {
       return res.status(400).json({ error: 'Se requiere el ID de la noticia' })
     }
 
     const serviceClient = getServiceClient()
 
     const updates: Record<string, unknown> = {}
-    if (title !== undefined) updates.titulo = title.trim()
-    if (summary !== undefined) updates.summary = summary.trim()
-    if (content !== undefined) updates.descripcion = content.trim()
-    if (category !== undefined) updates.categoria = category
-    if (is_pdf_public !== undefined) updates.is_pdf_public = is_pdf_public
-    if (sort_order !== undefined) updates.sort_order = sort_order
+    if (typeof title === 'string' && title.trim()) updates.titulo = title.trim()
+    if (typeof summary === 'string' && summary.trim()) updates.summary = summary.trim()
+    if (typeof content === 'string') updates.descripcion = content.trim()
+    if (typeof category === 'string' && category.trim()) updates.categoria = category.trim()
+    if (typeof author === 'string') updates.autor = author.trim() || null
+    if (is_pdf_public !== undefined) updates.is_pdf_public = is_pdf_public === true
+    if (typeof sort_order === 'number' && Number.isFinite(sort_order)) updates.sort_order = sort_order
 
     updates.updated_at = new Date().toISOString()
 
     if (status !== undefined) {
-      updates.status = status
-      updates.is_published = status === 'published'
-      if (status === 'published') {
+      const normalizedStatus = normalizeNewsStatus({
+        status: typeof status === 'string' ? status : undefined,
+      })
+      Object.assign(updates, publicationPatch(normalizedStatus))
+      if (normalizedStatus === 'published') {
         const { data: existing } = await serviceClient
           .from('noticias')
           .select('published_at')
@@ -43,10 +49,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    const { error } = await serviceClient
-      .from('noticias')
-      .update(updates)
-      .eq('id', newsId)
+    const { error } = await serviceClient.from('noticias').update(updates).eq('id', newsId)
 
     if (error) {
       console.error('[update] Supabase update error:', error)

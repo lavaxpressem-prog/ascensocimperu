@@ -1,5 +1,8 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Page, PageBody } from '@blinkdotnew/ui'
+import { ExternalLink } from 'lucide-react'
+
+const SAT_CONSULTAS_URL = 'https://www.sat.gob.pe/VirtualSAT/principal.aspx'
 
 export function PapeletasAtuPage() {
   const [mostrarConsulta, setMostrarConsulta] = useState(false)
@@ -29,16 +32,27 @@ export function PapeletasAtuPage() {
               >
                 ← Volver
               </button>
-              <div className="border-2 border-green-700 rounded-lg overflow-hidden" style={{ height: '800px' }}>
-                <iframe
-                  src="https://www.sat.gob.pe/VirtualSAT/principal.aspx?mysession=RTepOUXN6KU7s1t0lwn692nSLW%2f0rQCSJlZssxMzVuI%3d"
-                  title="SAT - Consultas de Papeletas"
-                  width="100%"
-                  height="100%"
-                  frameBorder="0"
-                  allowFullScreen={true}
-                  className="w-full h-full"
-                />
+              <div
+                className="border-2 border-green-700 rounded-lg overflow-hidden"
+                style={{ height: '800px' }}
+              >
+                <div className="w-full h-full flex flex-col items-center justify-center gap-4 p-6 text-center bg-white">
+                  <p className="text-lg font-semibold text-gray-800">
+                    El SAT no permite mostrar su consulta dentro de un iframe.
+                  </p>
+                  <p className="text-sm text-gray-600 max-w-xl">
+                    Te llevaremos al sitio oficial del SAT en una pestaña nueva para que inicies tu consulta de forma segura.
+                  </p>
+                  <a
+                    href={SAT_CONSULTAS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-8 rounded-lg transition-colors"
+                  >
+                    Abrir consulta en el SAT
+                    <ExternalLink size={18} />
+                  </a>
+                </div>
               </div>
             </div>
           )}

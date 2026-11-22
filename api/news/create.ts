@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { requireAdmin, getServiceClient } from './auth'
+import { requireAdmin, getServiceClient } from '../../src/lib/server/auth'
+import { normalizeNewsStatus, publicationPatch } from '../../src/lib/fase2'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
@@ -10,31 +11,44 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!user) return
 
   try {
-    const { title, summary, content, category, status, published_at, is_pdf_public } = req.body
+    const body = (req.body ?? {}) as Record<string, unknown>
+    const { title, summary, content, category, author, status, published_at, is_pdf_public } = body
+    const rawStatus = typeof status === 'string' ? status : undefined
+    const publicationStatus = normalizeNewsStatus({
+      status: rawStatus,
+      is_published: rawStatus === 'published',
+    })
 
-    if (!title || !title.trim()) {
+    if (typeof title !== 'string' || !title.trim()) {
       return res.status(400).json({ error: 'El título es requerido' })
     }
 
-    if (!summary || !summary.trim()) {
+    if (typeof summary !== 'string' || !summary.trim()) {
       return res.status(400).json({ error: 'El resumen es requerido' })
     }
 
     const serviceClient = getServiceClient()
+    const publishedAt =
+      publicationStatus === 'published'
+        ? typeof published_at === 'string' &&
+          published_at.trim() &&
+          !Number.isNaN(Date.parse(published_at))
+          ? new Date(published_at).toISOString()
+          : new Date().toISOString()
+        : null
 
-    // Insert news record first
     const newsData: Record<string, unknown> = {
       titulo: title.trim(),
-      descripcion: content?.trim() || '',
-      categoria: category || 'Noticia',
+      descripcion: typeof content === 'string' ? content.trim() : '',
+      categoria: typeof category === 'string' && category.trim() ? category.trim() : 'Noticia',
       fuente: 'Admin',
+      autor: typeof author === 'string' && author.trim() ? author.trim() : null,
       estado: 'Vigente',
       fecha_publicacion: new Date().toISOString().split('T')[0],
       uploaded_by: user.id,
-      is_published: status === 'published',
-      status: status || 'draft',
-      published_at: status === 'published' ? (published_at || new Date().toISOString()) : null,
-      is_pdf_public: is_pdf_public || false,
+      ...publicationPatch(publicationStatus),
+      published_at: publishedAt,
+      is_pdf_public: is_pdf_public === true,
       summary: summary.trim(),
     }
 
@@ -45,8 +59,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .single()
 
     if (newsError) {
-      console.error('[news/create] News insert error:', newsError.message, newsError.code, newsError.details)
-      return res.status(500).json({ error: 'Error al crear la noticia', detail: newsError.message })
+      console.error(
+        '[news/create] News insert error:',
+        newsError.message,
+        newsError.code,
+        newsError.details,
+      )
+      return res.status(500).json({ error: 'Error al crear la noticia' })
     }
 
     return res.status(200).json({
@@ -56,6 +75,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error interno del servidor'
     console.error('[news/create] Unexpected error:', message, err instanceof Error ? err.stack : '')
-    return res.status(500).json({ error: 'Error interno del servidor', detail: message })
+    return res.status(500).json({ error: 'Error interno del servidor' })
   }
 }

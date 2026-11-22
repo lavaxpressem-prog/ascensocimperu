@@ -5,7 +5,7 @@ export function useTheme() {
     // Check localStorage first
     const saved = localStorage.getItem('theme')
     if (saved) return saved === 'dark'
-    
+
     // Fallback to system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches
   })

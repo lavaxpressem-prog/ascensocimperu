@@ -1,28 +1,19 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { requireAdmin, getServiceClient } from './auth'
-import { uploadPdfToDrive, generatePdfFileName, getMaxPdfSizeBytes } from './google-drive'
-import formidable from 'formidable'
 import type { IncomingMessage } from 'http'
 import fs from 'fs'
+import { requireAdmin, getServiceClient } from '../../src/lib/server/auth'
+import {
+  deleteFileFromDrive,
+  generatePdfFileName,
+  uploadPdfToDrive,
+} from '../../src/lib/server/google-drive'
+import { firstField, isPdfBuffer, parseMultipartForm } from '../../src/lib/server/multipart'
+import { normalizeNewsStatus, publicationPatch } from '../../src/lib/fase2'
 
 export const config = {
   api: {
     bodyParser: false,
   },
-}
-
-function parseMultipartForm(req: IncomingMessage): Promise<{ fields: formidable.Fields; files: formidable.Files }> {
-  return new Promise((resolve, reject) => {
-    const form = formidable({
-      maxFileSize: getMaxPdfSizeBytes(),
-      filter: ({ mimetype }) => mimetype === 'application/pdf',
-    })
-
-    form.parse(req, (err, fields, files) => {
-      if (err) reject(err)
-      else resolve({ fields, files })
-    })
-  })
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -34,6 +25,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!user) return
 
   let uploadedFileId: string | null = null
+  let tempFilePaths: string[] = []
 
   try {
     const { fields, files } = await parseMultipartForm(req as unknown as IncomingMessage)
@@ -42,13 +34,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!pdfFile) {
       return res.status(400).json({ error: 'No se ha proporcionado un archivo PDF' })
     }
+    tempFilePaths = Array.from(
+      new Set(
+        Object.values(files)
+          .flat()
+          .map((file) => file?.filepath)
+          .filter((filePath): filePath is string => Boolean(filePath)),
+      ),
+    )
 
-    const title = Array.isArray(fields.title) ? fields.title[0] : fields.title
-    const summary = Array.isArray(fields.summary) ? fields.summary[0] : fields.summary
-    const content = Array.isArray(fields.content) ? fields.content[0] : fields.content
-    const category = Array.isArray(fields.category) ? fields.category[0] : fields.category
-    const status = Array.isArray(fields.status) ? fields.status[0] : fields.status
-    const isPdfPublic = Array.isArray(fields.is_pdf_public) ? fields.is_pdf_public[0] === 'true' : fields.is_pdf_public === 'true'
+    const title = firstField(fields.title)
+    const summary = firstField(fields.summary)
+    const content = firstField(fields.content)
+    const category = firstField(fields.category)
+    const author = firstField(fields.author)
+    const status = firstField(fields.status)
+    const isPdfPublic = firstField(fields.is_pdf_public) === 'true'
+    const publicationStatus = normalizeNewsStatus({ status })
 
     if (!title?.trim()) {
       return res.status(400).json({ error: 'El título es requerido' })
@@ -59,32 +61,33 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const fileBuffer = fs.readFileSync(pdfFile.filepath)
+    if (!isPdfBuffer(fileBuffer)) {
+      return res.status(400).json({ error: 'El archivo debe ser un PDF válido' })
+    }
     const pdfName = generatePdfFileName(pdfFile.originalFilename || 'noticia.pdf')
-    const mimeType = pdfFile.mimetype || 'application/pdf'
+    const mimeType = 'application/pdf'
 
-    // Upload to Google Drive
     const driveResult = await uploadPdfToDrive(fileBuffer, pdfName, mimeType)
     uploadedFileId = driveResult.fileId
 
-    // Insert news record in Supabase
     const serviceClient = getServiceClient()
     const newsData: Record<string, unknown> = {
       titulo: title.trim(),
       descripcion: content?.trim() || '',
       categoria: category || 'Noticia',
       fuente: 'Admin',
+      autor: author?.trim() || null,
       estado: 'Vigente',
       fecha_publicacion: new Date().toISOString().split('T')[0],
       uploaded_by: user.id,
-      is_published: status === 'published',
-      status: status || 'draft',
-      published_at: status === 'published' ? new Date().toISOString() : null,
+      ...publicationPatch(publicationStatus),
+      published_at: publicationStatus === 'published' ? new Date().toISOString() : null,
       is_pdf_public: isPdfPublic,
       summary: summary.trim(),
       google_drive_file_id: driveResult.fileId,
       google_drive_view_url: driveResult.viewUrl,
       google_drive_download_url: driveResult.downloadUrl,
-      pdf_name: pdfFile.originalFilename || 'noticia.pdf',
+      pdf_name: pdfName,
       pdf_mime_type: mimeType,
       pdf_size: pdfFile.size,
     }
@@ -96,18 +99,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .single()
 
     if (newsError) {
-      console.error('[upload-pdf] News insert error, cleaning up Drive file:', newsError)
+      console.error('[upload-pdf] News insert error:', newsError.message)
       try {
-        const { deleteFileFromDrive } = await import('./google-drive')
         await deleteFileFromDrive(driveResult.fileId)
       } catch (cleanupErr) {
         console.error('[upload-pdf] Cleanup failed:', cleanupErr)
       }
+      uploadedFileId = null
       return res.status(500).json({ error: 'Error al guardar la noticia' })
     }
-
-    // Cleanup temp file
-    fs.unlinkSync(pdfFile.filepath)
 
     return res.status(200).json({
       message: 'Noticia creada correctamente con PDF',
@@ -118,10 +118,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const message = err instanceof Error ? err.message : 'Error interno del servidor'
     console.error('[upload-pdf] Unexpected error:', message)
 
-    // Cleanup uploaded file on error
     if (uploadedFileId) {
       try {
-        const { deleteFileFromDrive } = await import('./google-drive')
         await deleteFileFromDrive(uploadedFileId)
       } catch (cleanupErr) {
         console.error('[upload-pdf] Cleanup failed:', cleanupErr)
@@ -129,5 +127,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     return res.status(500).json({ error: 'Error al subir el PDF. Inténtalo nuevamente.' })
+  } finally {
+    for (const filePath of tempFilePaths) {
+      try {
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+      } catch (cleanupErr) {
+        console.error('[upload-pdf] Temp cleanup failed:', cleanupErr)
+      }
+    }
   }
 }

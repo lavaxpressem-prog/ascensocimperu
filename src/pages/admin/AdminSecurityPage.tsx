@@ -1,5 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import { Page, PageHeader, PageTitle, PageDescription, PageBody, Card, Button } from '@blinkdotnew/ui'
+import { useState, useEffect, useCallback } from 'react'
+import {
+  Page,
+  PageHeader,
+  PageTitle,
+  PageDescription,
+  PageBody,
+  Card,
+  Button,
+} from '@blinkdotnew/ui'
 import { Shield, Activity, Clock, ArrowRight, RefreshCw, AlertTriangle } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { getAuditLogs, type AuditLogEntry } from '../../lib/supabase'
@@ -25,7 +33,7 @@ export function AdminSecurityPage() {
   }, [])
 
   useEffect(() => {
-    load()
+    void load()
   }, [load])
 
   const actionLabel = (action: string) => {
@@ -56,9 +64,24 @@ export function AdminSecurityPage() {
   }
 
   const actionColor = (action: string) => {
-    if (action.includes('delete') || action.includes('reject') || action.includes('suspend') || action.includes('lock') || action.includes('fail')) return 'text-red-600'
-    if (action.includes('create') || action.includes('approve') || action.includes('upload') || action.includes('unlock') || action.includes('login')) return 'text-green-600'
-    if (action.includes('update') || action.includes('change') || action.includes('toggle')) return 'text-blue-600'
+    if (
+      action.includes('delete') ||
+      action.includes('reject') ||
+      action.includes('suspend') ||
+      action.includes('lock') ||
+      action.includes('fail')
+    )
+      return 'text-red-600'
+    if (
+      action.includes('create') ||
+      action.includes('approve') ||
+      action.includes('upload') ||
+      action.includes('unlock') ||
+      action.includes('login')
+    )
+      return 'text-green-600'
+    if (action.includes('update') || action.includes('change') || action.includes('toggle'))
+      return 'text-blue-600'
     return 'text-muted-foreground'
   }
 
@@ -69,23 +92,36 @@ export function AdminSecurityPage() {
           <Shield size={24} className="text-primary" />
           <div>
             <PageTitle>Seguridad y Auditoria</PageTitle>
-            <PageDescription>Registro de acciones del administrador y historial de cambios</PageDescription>
+            <PageDescription>
+              Registro de acciones del administrador y historial de cambios
+            </PageDescription>
           </div>
         </div>
       </PageHeader>
       <PageBody className="p-4 md:p-8 space-y-6">
         <Card className="p-4">
-          <Link to="/admin/security/audit" className="flex items-center justify-between gap-4 group">
+          <Link
+            to="/admin/security/audit"
+            className="flex items-center justify-between gap-4 group"
+          >
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Shield size={20} className="text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold group-hover:text-primary transition-colors">Sistema de Auditoria Completo</h3>
-                <p className="text-sm text-muted-foreground">Registro de actividades, sesiones de usuarios, analisis de seguridad y exportacion de reportes</p>
+                <h3 className="font-semibold group-hover:text-primary transition-colors">
+                  Sistema de Auditoria Completo
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Registro de actividades, sesiones de usuarios, analisis de seguridad y exportacion
+                  de reportes
+                </p>
               </div>
             </div>
-            <ArrowRight size={20} className="text-muted-foreground group-hover:text-primary transition-colors" />
+            <ArrowRight
+              size={20}
+              className="text-muted-foreground group-hover:text-primary transition-colors"
+            />
           </Link>
         </Card>
 
@@ -124,7 +160,13 @@ export function AdminSecurityPage() {
                 <div className="flex items-center gap-3">
                   <Shield size={20} className="text-green-600" />
                   <div>
-                    <div className="text-2xl font-bold text-foreground">{logs.filter(l => l.created_at > new Date(Date.now() - 7 * 86400000).toISOString()).length}</div>
+                    <div className="text-2xl font-bold text-foreground">
+                      {
+                        logs.filter(
+                          (l) => l.created_at > new Date(Date.now() - 7 * 86400000).toISOString(),
+                        ).length
+                      }
+                    </div>
                     <div className="text-xs text-muted-foreground">Ultimos 7 dias</div>
                   </div>
                 </div>
@@ -133,7 +175,13 @@ export function AdminSecurityPage() {
                 <div className="flex items-center gap-3">
                   <Clock size={20} className="text-orange-600" />
                   <div>
-                    <div className="text-2xl font-bold text-foreground">{logs.filter(l => l.created_at > new Date(Date.now() - 24 * 3600000).toISOString()).length}</div>
+                    <div className="text-2xl font-bold text-foreground">
+                      {
+                        logs.filter(
+                          (l) => l.created_at > new Date(Date.now() - 24 * 3600000).toISOString(),
+                        ).length
+                      }
+                    </div>
                     <div className="text-xs text-muted-foreground">Ultimas 24h</div>
                   </div>
                 </div>
@@ -149,24 +197,44 @@ export function AdminSecurityPage() {
               </div>
               <div className="overflow-x-auto -mx-6 px-6">
                 <table className="w-full min-w-[500px]">
-                  <thead><tr className="border-b border-border">
-                    <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Fecha</th>
-                    <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Admin</th>
-                    <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Accion</th>
-                    <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">Detalles</th>
-                  </tr></thead>
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                        Fecha
+                      </th>
+                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                        Admin
+                      </th>
+                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                        Accion
+                      </th>
+                      <th className="text-left py-3 px-2 text-sm font-medium text-muted-foreground">
+                        Detalles
+                      </th>
+                    </tr>
+                  </thead>
                   <tbody>
-                    {logs.map(log => (
+                    {logs.map((log) => (
                       <tr key={log.id} className="border-b border-border/50 hover:bg-secondary/30">
                         <td className="py-3 px-2 text-xs text-muted-foreground whitespace-nowrap">
-                          {new Date(log.created_at).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          {new Date(log.created_at).toLocaleString('es-PE', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </td>
                         <td className="py-3 px-2">
                           <div className="text-sm text-foreground">{log.user_name || 'Admin'}</div>
-                          <div className="text-xs text-muted-foreground truncate max-w-[150px]">{log.user_email}</div>
+                          <div className="text-xs text-muted-foreground truncate max-w-[150px]">
+                            {log.user_email}
+                          </div>
                         </td>
                         <td className="py-3 px-2">
-                          <span className={`text-sm font-medium ${actionColor(log.action)}`}>{actionLabel(log.action)}</span>
+                          <span className={`text-sm font-medium ${actionColor(log.action)}`}>
+                            {actionLabel(log.action)}
+                          </span>
                         </td>
                         <td className="py-3 px-2 text-xs text-muted-foreground">
                           {log.details ? JSON.stringify(log.details) : '-'}
@@ -176,7 +244,11 @@ export function AdminSecurityPage() {
                   </tbody>
                 </table>
               </div>
-              {logs.length === 0 && <p className="text-center text-muted-foreground py-8">No hay registros de actividad</p>}
+              {logs.length === 0 && (
+                <p className="text-center text-muted-foreground py-8">
+                  No hay registros de actividad
+                </p>
+              )}
             </Card>
           </>
         )}

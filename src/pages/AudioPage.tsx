@@ -1,66 +1,26 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { 
-  Page, 
-  PageHeader, 
-  PageTitle, 
-  PageDescription, 
-  PageBody, 
-  Card, 
+import { useState, useRef, useEffect, useCallback } from 'react'
+import {
+  Page,
+  PageHeader,
+  PageTitle,
+  PageDescription,
+  PageBody,
+  Card,
   CardContent,
   Badge,
-  Button
+  Button,
 } from '@blinkdotnew/ui'
-import { 
-  Play, Pause, RotateCcw, BookOpen, SkipForward, SkipBack, Volume2
-} from 'lucide-react'
-import { getQuestionsBatch, type Question } from '../lib/supabase'
+import { Play, Pause, RotateCcw, BookOpen, SkipForward, SkipBack, RefreshCw } from 'lucide-react'
+import { getQuestionsBatch, getSystemConfig, type Question } from '../lib/supabase'
 import { getSpeechSynth, createUtterance, type AnyUtterance } from '../lib/speechFallback'
-
-const ABBREVIATION_MAP: Record<string, string> = {
-  'ART': 'Artículo',
-  'INC': 'Inciso',
-  'NUM': 'Numeral',
-  'PAR': 'Párrafo',
-  'LIT': 'Literal',
-  'PUN': 'Punto',
-  'RES': 'Resolución',
-  'REF': 'Referencia',
-  'VGR': 'Vigente',
-}
-
-function cleanTextForSpeech(text: string): string {
-  let cleaned = text
-
-  cleaned = cleaned.replace(/[\u00AD\u200B\u200C\u200D\u200E\u200F\uFEFF]/g, '')
-  cleaned = cleaned.replace(/\u00A0/g, ' ')
-
-  cleaned = cleaned.replace(/\*\*|[*_#~`]/g, '')
-
-  cleaned = cleaned.replace(
-    /\[(?:TITULO\s+I+|CAPITULO\s+I+|CAP\.\s*\d+|ART\.\s*\d+|NUM\.\s*\d+)[^\]]*\]/gi,
-    ''
-  )
-  cleaned = cleaned.replace(/\[([^\]]+)\]/g, '$1')
-
-  const abbrPattern = new RegExp(
-    `\\b(${Object.keys(ABBREVIATION_MAP).join('|')})[.:]?\\s`,
-    'gi'
-  )
-  cleaned = cleaned.replace(abbrPattern, (_match, abbr) => {
-    return `${ABBREVIATION_MAP[abbr.toUpperCase()]} `
-  })
-
-  cleaned = cleaned.replace(/\b[A-ZÁÉÍÓÚÑ]{3,}\b/g, (word) => {
-    return word.charAt(0) + word.slice(1).toLowerCase()
-  })
-
-  cleaned = cleaned.replace(/\s{2,}/g, ' ').trim()
-  return cleaned
-}
+import { buildQuestionSpeechText } from '../lib/audioSpeech'
+import { isFeatureEnabled } from '../lib/systemFlags'
 
 export function AudioPage() {
   const [questions, setQuestions] = useState<Question[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [audioEnabled, setAudioEnabled] = useState(true)
   const [selectedOption, setSelectedOption] = useState<string>('')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -72,59 +32,47 @@ export function AudioPage() {
 
   const synth = getSpeechSynth()
   const utteranceRef = useRef<AnyUtterance | null>(null)
+  const mountedRef = useRef(true)
+  const autoPlayHandlerRef = useRef<() => void>(() => {})
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const [qs, config] = await Promise.all([getQuestionsBatch(), getSystemConfig()])
+      if (!mountedRef.current) return
+      setQuestions(qs)
+      setAudioEnabled(isFeatureEnabled(config, 'enable_audio'))
+    } catch (err) {
+      console.error('[AudioPage] Error loading data:', err)
+      if (mountedRef.current) setLoadError('No se pudieron cargar las preguntas. Intenta de nuevo.')
+    } finally {
+      if (mountedRef.current) setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    console.log('[AudioPage] Loading questions from Supabase...')
-    getQuestionsBatch().then(qs => {
-      console.log('[AudioPage] Questions loaded:', qs.length)
-      setQuestions(qs)
-      setLoading(false)
-    })
-  }, [])
+    mountedRef.current = true
+    void loadData()
+    return () => {
+      mountedRef.current = false
+      if (synth) synth.cancel()
+    }
+  }, [loadData, synth])
 
   const currentQuestion = questions[currentIndex]
   const isCorrect = selectedOption === currentQuestion?.correctOption && selectedOption !== ''
 
   const handleStop = () => {
-    if (!synth) return
-    synth.cancel()
+    if (synth) synth.cancel()
     setIsPlaying(false)
     setIsPaused(false)
   }
 
-  const handleRestart = () => {
-    if (!synth) return
+  const speakText = (text: string) => {
+    if (!synth || !text || !audioEnabled) return
+
     synth.cancel()
-    speakQuestion(true)
-  }
-
-  const handleNext = () => {
-    setSelectedOption('')
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex(currentIndex + 1)
-    } else if (loopMode) {
-      setCurrentIndex(0)
-    }
-    handleStop()
-  }
-
-  const handlePrevious = () => {
-    setSelectedOption('')
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1)
-    }
-    handleStop()
-  }
-
-  const handleResume = () => {
-    if (!synth) return
-    synth.resume()
-    setIsPlaying(true)
-    setIsPaused(false)
-  }
-
-  const speakText = (text: string, onEnd?: () => void) => {
-    if (!synth) return
     const utterance = createUtterance(text)
     utterance.lang = 'es-ES'
     utterance.rate = speed
@@ -137,101 +85,80 @@ export function AudioPage() {
     }
 
     utterance.onend = () => {
-      if (onEnd) {
-        onEnd()
-      } else {
-        setIsPlaying(false)
-        setIsPaused(false)
-        if (autoPlay) {
-          setTimeout(() => {
-            handleNext()
-          }, 500)
-        }
+      setIsPlaying(false)
+      setIsPaused(false)
+      if (autoPlay) {
+        window.setTimeout(() => {
+          autoPlayHandlerRef.current()
+        }, 500)
       }
     }
 
-    utterance.onerror = () => {
+    utterance.onerror = (event?: unknown) => {
+      console.warn('[AudioPage] No se pudo reproducir el audio:', event)
       setIsPlaying(false)
       setIsPaused(false)
     }
 
     utteranceRef.current = utterance
-    console.group('[AudioPage] DIAGNOSTIC — speak()')
-    console.log('utterance.text:', utterance.text)
-    console.log('utterance.voice:', utterance.voice ? `${utterance.voice.name} (${utterance.voice.lang})` : 'null (default system voice)')
-    console.log('utterance.lang:', utterance.lang)
-    console.log('utterance.rate:', utterance.rate)
-    console.log('utterance.pitch:', utterance.pitch)
-    console.log('utterance.volume:', utterance.volume)
-    console.log('charCodes of first 60 chars:', utterance.text.substring(0, 60).split('').map(c => `${c}[${c.charCodeAt(0)}]`).join(' '))
     synth.speak(utterance)
-    console.log('synth.getVoices():', synth.getVoices().map(v => `${v.name} (${v.lang})${v.default ? ' [DEFAULT]' : ''}`).join(' | '))
-    console.groupEnd()
   }
 
   const speakQuestion = (forceRestart = false) => {
-    if (!synth || !currentQuestion) return
+    if (!synth || !currentQuestion || !audioEnabled) return
 
-    if (!forceRestart && isPlaying) {
-      synth.cancel()
-      setIsPlaying(false)
+    if (isPaused) {
+      synth.resume()
+      setIsPlaying(true)
       setIsPaused(false)
       return
     }
 
+    if (!forceRestart && isPlaying) {
+      synth.pause()
+      setIsPaused(true)
+      return
+    }
+
     synth.cancel()
+    speakText(buildQuestionSpeechText(currentQuestion, readAnswers))
+  }
 
-    const parts: string[] = []
-    parts.push(currentQuestion.text)
+  autoPlayHandlerRef.current = () => {
+    if (!isPlaying && !isPaused) speakQuestion(true)
+  }
 
-    currentQuestion.options.forEach((opt) => {
-      parts.push(`Alternativa ${opt.id.toUpperCase()}: ${opt.text}`)
-    })
+  const handleRestart = () => {
+    if (!synth || !currentQuestion || !audioEnabled) return
+    synth.cancel()
+    setIsPlaying(false)
+    setIsPaused(false)
+    speakText(buildQuestionSpeechText(currentQuestion, readAnswers))
+  }
 
-    if (readAnswers) {
-      const letters = ['A', 'B', 'C', 'D', 'E']
-      const letter = letters[currentQuestion.indiceCorrecto] ?? String(currentQuestion.indiceCorrecto)
-      parts.push(`La respuesta correcta es la alternativa ${letter}.`)
-      parts.push(currentQuestion.respuestaCorrecta)
+  const handleNext = () => {
+    setSelectedOption('')
+    if (currentIndex < questions.length - 1) {
+      setCurrentIndex(currentIndex + 1)
+    } else if (loopMode) {
+      setCurrentIndex(0)
+    } else {
+      handleStop()
     }
+  }
 
-    const rawText = parts.join(' ')
-    const fullText = cleanTextForSpeech(rawText)
-    console.group('[AudioPage] CLEANING DIAGNOSTIC')
-    console.log('RAW text (before cleanTextForSpeech):', rawText)
-    console.log('CLEANED text (after cleanTextForSpeech):', fullText)
-    console.log('RAW first 80 chars:', rawText.substring(0, 80).split('').map(c => `${c}[${c.charCodeAt(0)}]`).join(' '))
-    console.log('CLEAN first 80 chars:', fullText.substring(0, 80).split('').map(c => `${c}[${c.charCodeAt(0)}]`).join(' '))
-    console.groupEnd()
-
-    const warmUp = createUtterance('.')
-    warmUp.lang = 'es-ES'
-    warmUp.rate = speed
-    warmUp.volume = 0.01
-    warmUp.pitch = 1
-    warmUp.onend = () => {
-      speakText(fullText)
-    }
-    warmUp.onerror = () => {
-      speakText(fullText)
-    }
-    synth.speak(warmUp)
+  const handlePrevious = () => {
+    setSelectedOption('')
+    if (currentIndex > 0) setCurrentIndex(currentIndex - 1)
   }
 
   useEffect(() => {
-    if (autoPlay && !isPlaying && !isPaused && questions.length > 0) {
-      const timer = setTimeout(() => {
-        speakQuestion()
-      }, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [currentIndex, autoPlay])
-
-  useEffect(() => {
-    return () => {
-      if (synth) synth.cancel()
-    }
-  }, [])
+    if (!autoPlay || !audioEnabled || questions.length === 0) return
+    const timer = window.setTimeout(() => {
+      autoPlayHandlerRef.current()
+    }, 500)
+    return () => window.clearTimeout(timer)
+  }, [currentIndex, autoPlay, audioEnabled, questions.length])
 
   if (loading || questions.length === 0) {
     return (
@@ -242,10 +169,33 @@ export function AudioPage() {
         </PageHeader>
         <PageBody className="max-w-3xl mx-auto space-y-6 sm:space-y-8 py-4 sm:py-6 md:py-8 px-3 sm:px-4 md:px-6">
           <Card>
-            <CardContent className="p-6 sm:p-8 flex items-center justify-center">
+            <CardContent className="p-6 sm:p-8 flex flex-col items-center gap-4 text-center">
               <p className="text-muted-foreground">
-                {loading ? 'Cargando preguntas...' : 'No hay preguntas disponibles'}
+                {loading ? 'Cargando preguntas...' : loadError || 'No hay preguntas disponibles'}
               </p>
+              {loadError ? (
+                <Button variant="outline" onClick={() => void loadData()}>
+                  <RefreshCw size={16} className="mr-2" /> Reintentar
+                </Button>
+              ) : null}
+            </CardContent>
+          </Card>
+        </PageBody>
+      </Page>
+    )
+  }
+
+  if (!audioEnabled) {
+    return (
+      <Page>
+        <PageHeader>
+          <PageTitle className="font-serif">Audio Preguntas</PageTitle>
+          <PageDescription>Escucha y aprende automáticamente</PageDescription>
+        </PageHeader>
+        <PageBody className="max-w-3xl mx-auto py-8 px-4">
+          <Card>
+            <CardContent className="p-8 text-center text-muted-foreground">
+              La reproducción de audio está deshabilitada desde la configuración del sistema.
             </CardContent>
           </Card>
         </PageBody>
@@ -290,15 +240,16 @@ export function AudioPage() {
               </Button>
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-primary text-sm sm:text-base">
-                  {isPlaying && !isPaused ? '🔊 Reproduciendo...' : '🎧 Haz clic para escuchar'}
+                  {isPlaying && !isPaused
+                    ? '🔊 Reproduciendo...'
+                    : isPaused
+                      ? '⏸ Audio en pausa'
+                      : '🎧 Haz clic para escuchar'}
                 </p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Sintetización de audio en español</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  Sintetización de audio en español
+                </p>
               </div>
-              {isPaused && (
-                <Button variant="outline" size="sm" onClick={handleResume} className="h-9 sm:h-8">
-                  Reanudar
-                </Button>
-              )}
               <Button
                 variant="outline"
                 size="icon"
@@ -323,12 +274,7 @@ export function AudioPage() {
                   <SkipBack size={16} className="mr-1.5" />
                   Anterior
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleNext}
-                  className="h-9 sm:h-8 text-sm"
-                >
+                <Button variant="outline" size="sm" onClick={handleNext} className="h-9 sm:h-8 text-sm">
                   Siguiente
                   <SkipForward size={16} className="ml-1.5" />
                 </Button>
@@ -389,7 +335,7 @@ export function AudioPage() {
                       key={option.id}
                       className={`
                         flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg text-left transition-all border-2
-                        ${isSelected 
+                        ${isSelected
                           ? isCorrect
                             ? 'border-green-500 bg-green-50 dark:bg-green-950/30'
                             : 'border-destructive bg-destructive/5'
@@ -400,7 +346,7 @@ export function AudioPage() {
                     >
                       <div className={`
                         h-9 w-9 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center font-bold flex-shrink-0 text-sm
-                        ${isSelected 
+                        ${isSelected
                           ? isCorrect
                             ? 'bg-green-500 text-white'
                             : 'bg-destructive text-white'
@@ -418,7 +364,7 @@ export function AudioPage() {
 
             {selectedOption && (
               <div className={`p-3 sm:p-4 rounded-lg border-l-4 ${
-                isCorrect 
+                isCorrect
                   ? 'bg-green-50 dark:bg-green-950/30 border-green-500'
                   : 'bg-destructive/5 border-destructive'
               }`}>

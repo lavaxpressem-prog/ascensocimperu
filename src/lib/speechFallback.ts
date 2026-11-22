@@ -50,11 +50,11 @@ function callError(utterance: AnyUtterance, event?: unknown): void {
   if (handler) handler(event)
 }
 
-function clamp(value: number, min: number, max: number): number {
+export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-function buildTtsUrl(client: string, text: string, lang: string): string {
+export function buildTtsUrl(client: string, text: string, lang: string): string {
   const params = new URLSearchParams({
     ie: 'UTF-8',
     client,
@@ -64,7 +64,7 @@ function buildTtsUrl(client: string, text: string, lang: string): string {
   return `${TTS_ENDPOINT}?${params.toString()}`
 }
 
-function chunkText(text: string, maxLength: number): string[] {
+export function chunkText(text: string, maxLength: number): string[] {
   const cleaned = text.replace(/\s+/g, ' ').trim()
   if (!cleaned) return []
   if (cleaned.length <= maxLength) return [cleaned]
@@ -99,7 +99,7 @@ function chunkText(text: string, maxLength: number): string[] {
   return chunks
 }
 
-function makeWebViewUtterance(text: string): WebViewUtterance {
+export function makeWebViewUtterance(text: string): WebViewUtterance {
   return {
     text,
     lang: 'es-ES',
@@ -202,7 +202,8 @@ class WebViewSpeechSynthesis implements SpeechEngine {
       }
     }
 
-    audio.onerror = () => retryOrFail(new Error(`TTS de respaldo no disponible (fragmento ${this.chunkIndex})`))
+    audio.onerror = () =>
+      retryOrFail(new Error(`TTS de respaldo no disponible (fragmento ${this.chunkIndex})`))
 
     audio.onended = () => {
       if (session !== this.sessionId) return

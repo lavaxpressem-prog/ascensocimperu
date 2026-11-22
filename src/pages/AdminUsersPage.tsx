@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Page,
   PageHeader,
@@ -30,6 +30,8 @@ export function AdminUsersPage() {
   const [allUsers, setAllUsers] = useState<Profile[]>([])
   const [loadingUsers, setLoadingUsers] = useState(true)
   const [fetchUsersError, setFetchUsersError] = useState<string | null>(null)
+  const [pendingModeration, setPendingModeration] = useState<'approve' | 'reject' | 'suspend' | null>(null)
+  const moderationRef = useRef(false)
 
   const fetchUsers = async () => {
     setLoadingUsers(true)
@@ -46,37 +48,45 @@ export function AdminUsersPage() {
   }
 
   useEffect(() => {
-    fetchUsers()
+    void fetchUsers()
   }, [])
 
-  const handleApprove = async (userId: string) => {
+  const runModeration = async (
+    userId: string,
+    action: 'approve' | 'reject' | 'suspend',
+  ) => {
+    if (moderationRef.current) return
+    moderationRef.current = true
+    setPendingModeration(action)
+    const labels = {
+      approve: { success: 'Usuario aprobado', error: 'Error al aprobar', pending: 'Aprobando...' },
+      reject: { success: 'Usuario rechazado', error: 'Error al rechazar', pending: 'Rechazando...' },
+      suspend: { success: 'Usuario suspendido', error: 'Error al suspender', pending: 'Suspendiendo...' },
+    }
     try {
-      await approveUser(userId)
-      toast.success('Usuario aprobado')
-      fetchUsers()
+      if (action === 'approve') await approveUser(userId)
+      if (action === 'reject') await rejectUser(userId)
+      if (action === 'suspend') await suspendUser(userId)
+      toast.success(labels[action].success)
+      await fetchUsers()
     } catch (err: any) {
-      toast.error(err?.message || 'Error al aprobar')
+      toast.error(err?.message || labels[action].error)
+    } finally {
+      moderationRef.current = false
+      setPendingModeration(null)
     }
   }
 
-  const handleReject = async (userId: string) => {
-    try {
-      await rejectUser(userId)
-      toast.success('Usuario rechazado')
-      fetchUsers()
-    } catch (err: any) {
-      toast.error(err?.message || 'Error al rechazar')
-    }
+  const handleApprove = (userId: string) => {
+    void runModeration(userId, 'approve')
   }
 
-  const handleSuspend = async (userId: string) => {
-    try {
-      await suspendUser(userId)
-      toast.success('Usuario suspendido')
-      fetchUsers()
-    } catch (err: any) {
-      toast.error(err?.message || 'Error al suspender')
-    }
+  const handleReject = (userId: string) => {
+    void runModeration(userId, 'reject')
+  }
+
+  const handleSuspend = (userId: string) => {
+    void runModeration(userId, 'suspend')
   }
 
   const handleCreateUser = async () => {
@@ -124,7 +134,7 @@ export function AdminUsersPage() {
       setApellidoPaterno('')
       setApellidoMaterno('')
       setCip('')
-      fetchUsers()
+      await fetchUsers()
     } catch (err: any) {
       setError(err?.message || 'No fue posible crear el usuario.')
     } finally {
@@ -192,15 +202,19 @@ export function AdminUsersPage() {
                       type="button"
                       className="bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2"
                       onClick={() => handleApprove(u.id)}
+                      disabled={pendingModeration !== null}
+                      aria-busy={pendingModeration === 'approve'}
                     >
-                      Aprobar
+                      {pendingModeration === 'approve' ? 'Aprobando...' : 'Aprobar'}
                     </Button>
                     <Button
                       type="button"
                       className="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2"
                       onClick={() => handleReject(u.id)}
+                      disabled={pendingModeration !== null}
+                      aria-busy={pendingModeration === 'reject'}
                     >
-                      Rechazar
+                      {pendingModeration === 'reject' ? 'Rechazando...' : 'Rechazar'}
                     </Button>
                   </div>
                 </div>
@@ -365,8 +379,10 @@ export function AdminUsersPage() {
                         type="button"
                         className="bg-red-600 hover:bg-red-700 text-white text-sm px-4 py-2"
                         onClick={() => handleSuspend(u.id)}
+                        disabled={pendingModeration !== null}
+                        aria-busy={pendingModeration === 'suspend'}
                       >
-                        Suspender
+                        {pendingModeration === 'suspend' ? 'Suspendiendo...' : 'Suspender'}
                       </Button>
                     )}
                   </div>

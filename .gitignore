@@ -63,5 +63,15 @@ node_modules
 
 # Build output
 dist/
+coverage/
 
 .vercel
+
+# Supabase proposed migrations (local review only)
+supabase/migrations_propuestas_fase0/
+supabase/migrations_propuestas_fase1/
+supabase/migrations_propuestas_fase2/
+supabase/migrations_propuestas_lote5_1/
+
+# Temporary artifact
+-files .env .env.local .env.production

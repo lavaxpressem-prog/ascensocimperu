@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { 
   Page, 
   PageHeader, 
@@ -14,12 +14,11 @@ import {
 } from '@blinkdotnew/ui'
 import { 
   BookOpen, 
-  Play, 
-  ChevronRight,
-  Clock,
+  Play,
   CheckCircle2,
   XCircle,
-  RotateCcw
+  RotateCcw,
+  Loader2
 } from 'lucide-react'
 import { getTopicsWithCount, getQuestionsByMateria, shuffleArray, recordStudySession, updateStudySession, recordQuestionResponses, type TopicWithCount, type Question } from '../lib/supabase'
 
@@ -27,7 +26,6 @@ export function PracticaPage() {
   const [topics, setTopics] = useState<TopicWithCount[]>([])
   const [loadingTopics, setLoadingTopics] = useState(true)
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null)
-  const [selectedMateriaId, setSelectedMateriaId] = useState<number | null>(null)
   const [topicQuestions, setTopicQuestions] = useState<Question[]>([])
   const [loadingQuestions, setLoadingQuestions] = useState(false)
   const [isPracticing, setIsPracticing] = useState(false)
@@ -42,12 +40,21 @@ export function PracticaPage() {
   const [showCountSelector, setShowCountSelector] = useState(false)
   const [pendingTopic, setPendingTopic] = useState<TopicWithCount | null>(null)
   const [questionCountInput, setQuestionCountInput] = useState('')
+  const [starting, setStarting] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const startingRef = useRef(false)
+  const finishingRef = useRef(false)
 
   useEffect(() => {
-    getTopicsWithCount().then(t => {
-      setTopics(t)
-      setLoadingTopics(false)
-    })
+    void getTopicsWithCount()
+      .then(t => {
+        setTopics(t)
+        setLoadingTopics(false)
+      })
+      .catch((err: unknown) => {
+        toast.error(err instanceof Error ? err.message : 'No se pudieron cargar los temas')
+        setLoadingTopics(false)
+      })
   }, [])
 
   const currentQuestion = topicQuestions[currentQuestionIndex]
@@ -59,6 +66,7 @@ export function PracticaPage() {
   }
 
   const handleStartPracticeWithCount = async () => {
+    if (startingRef.current) return
     const topic = pendingTopic
     if (!topic) return
 
@@ -68,30 +76,39 @@ export function PracticaPage() {
       return
     }
 
-    setShowCountSelector(false)
-    setSelectedTopic(topic.nombre)
-    setSelectedMateriaId(topic.id)
-    setIsPracticing(true)
-    setCurrentQuestionIndex(0)
-    setSelectedOptions({})
-    setIsFinished(false)
-    setScore(0)
+    startingRef.current = true
+    setStarting(true)
     setLoadingQuestions(true)
-
-    const now = new Date()
-    setSessionStartedAt(now)
-    const sessionId = await recordStudySession({
-      activity_type: 'practica',
-      started_at: now.toISOString(),
-    })
-    setStudySessionId(sessionId)
-
-    getQuestionsByMateria(topic.id).then(qs => {
+    try {
+      const now = new Date()
+      const sessionId = await recordStudySession({
+        activity_type: 'practica',
+        started_at: now.toISOString(),
+      })
+      const qs = await getQuestionsByMateria(topic.id)
       const shuffled = shuffleArray(qs)
       const limited = count >= shuffled.length ? shuffled : shuffled.slice(0, count)
+
       setTopicQuestions(limited)
+      setStudySessionId(sessionId)
+      setSessionStartedAt(now)
+      setShowCountSelector(false)
+      setSelectedTopic(topic.nombre)
+      setIsPracticing(true)
+      setCurrentQuestionIndex(0)
+      setSelectedOptions({})
+      setIsFinished(false)
+      setScore(0)
+      setIsReviewMode(false)
+      setWrongQuestions([])
+    } catch (err: unknown) {
+      setShowCountSelector(true)
+      toast.error(err instanceof Error ? err.message : 'No se pudo iniciar la práctica')
+    } finally {
+      startingRef.current = false
+      setStarting(false)
       setLoadingQuestions(false)
-    })
+    }
   }
 
   const handleSelectOption = (optionId: string) => {
@@ -116,47 +133,65 @@ export function PracticaPage() {
   }
 
   const handleFinishPractice = async () => {
-    let correct = 0
-    const wrong: Question[] = []
-    const responses: Array<{ question_identifier: string; selected_option: string; is_correct: boolean }> = []
-    
-    for (const q of topicQuestions) {
-      const isCorrect = selectedOptions[q.id] === q.correctOption && !!q.correctOption
-      if (isCorrect) {
-        correct++
-      } else {
-        wrong.push(q)
+    if (finishingRef.current) return
+    finishingRef.current = true
+    setFinishing(true)
+    try {
+      let correct = 0
+      const wrong: Question[] = []
+      const responses: Array<{ question_identifier: string; selected_option: string; is_correct: boolean }> = []
+
+      for (const q of topicQuestions) {
+        const isCorrect = selectedOptions[q.id] === q.correctOption && !!q.correctOption
+        if (isCorrect) {
+          correct++
+        } else {
+          wrong.push(q)
+        }
+
+        if (selectedOptions[q.id]) {
+          responses.push({
+            question_identifier: String(q.id),
+            selected_option: selectedOptions[q.id],
+            is_correct: isCorrect,
+          })
+        }
       }
 
-      if (selectedOptions[q.id]) {
-        responses.push({
-          question_identifier: String(q.id),
-          selected_option: selectedOptions[q.id],
-          is_correct: isCorrect,
-        })
+      try {
+        await recordQuestionResponses(responses)
+      } catch (err: unknown) {
+        toast.error(err instanceof Error ? err.message : 'No se pudieron guardar las respuestas')
+        return
       }
+
+      const percentage = topicQuestions.length > 0
+        ? Math.round((correct / topicQuestions.length) * 100)
+        : 0
+      setScore(percentage)
+      setWrongQuestions(wrong)
+
+      if (studySessionId && sessionStartedAt) {
+        const durationSeconds = Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000)
+        try {
+          await updateStudySession(studySessionId, {
+            ended_at: new Date().toISOString(),
+            duration_seconds: durationSeconds,
+            questions_attempted: topicQuestions.length,
+            questions_correct: correct,
+          })
+        } catch (err: unknown) {
+          toast.error(err instanceof Error ? err.message : 'No se pudo actualizar la sesión')
+          return
+        }
+      }
+
+      setIsFinished(true)
+      toast.success('Práctica finalizada')
+    } finally {
+      finishingRef.current = false
+      setFinishing(false)
     }
-
-    await recordQuestionResponses(responses)
-
-    const percentage = topicQuestions.length > 0 
-      ? Math.round((correct / topicQuestions.length) * 100) 
-      : 0
-    setScore(percentage)
-    setWrongQuestions(wrong)
-    setIsFinished(true)
-
-    if (studySessionId && sessionStartedAt) {
-      const durationSeconds = Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000)
-      await updateStudySession(studySessionId, {
-        ended_at: new Date().toISOString(),
-        duration_seconds: durationSeconds,
-        questions_attempted: topicQuestions.length,
-        questions_correct: correct,
-      })
-    }
-
-    toast.success('Práctica finalizada')
   }
 
   const handleStartReview = () => {
@@ -173,7 +208,6 @@ export function PracticaPage() {
 
   const handleBackToTopics = () => {
     setSelectedTopic(null)
-    setSelectedMateriaId(null)
     setTopicQuestions([])
     setIsPracticing(false)
     setCurrentQuestionIndex(0)
@@ -222,6 +256,7 @@ export function PracticaPage() {
                       variant={questionCountInput === String(n) ? 'default' : 'outline'}
                       size="sm"
                       onClick={() => setQuestionCountInput(String(n))}
+                      disabled={starting}
                     >
                       {n}
                     </Button>
@@ -230,6 +265,7 @@ export function PracticaPage() {
                     variant={questionCountInput === String(maxAvailable) ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setQuestionCountInput(String(maxAvailable))}
+                    disabled={starting}
                   >
                     Todas ({maxAvailable})
                   </Button>
@@ -251,9 +287,10 @@ export function PracticaPage() {
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && isValidInput && !exceedsAvailable) {
-                      handleStartPracticeWithCount()
+                      void handleStartPracticeWithCount()
                     }
                   }}
+                  disabled={starting}
                 />
                 {exceedsAvailable && (
                   <p className="text-sm text-yellow-600 dark:text-yellow-400">
@@ -270,21 +307,23 @@ export function PracticaPage() {
                     setPendingTopic(null)
                     setQuestionCountInput('')
                   }}
+                  disabled={starting}
                 >
                   ← Volver
                 </Button>
                 <Button
                   className="flex-1 gap-2"
-                  disabled={!isValidInput || selectedCount <= 0}
+                  disabled={starting || !isValidInput || selectedCount <= 0}
+                  aria-busy={starting}
                   onClick={() => {
                     if (exceedsAvailable) {
                       setQuestionCountInput(String(maxAvailable))
                     }
-                    handleStartPracticeWithCount()
+                    void handleStartPracticeWithCount()
                   }}
                 >
-                  <Play className="w-4 h-4" />
-                  Comenzar Práctica
+                  {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+                  {starting ? 'Iniciando...' : 'Comenzar Práctica'}
                 </Button>
               </div>
             </CardContent>
@@ -435,12 +474,14 @@ export function PracticaPage() {
               <p className="text-sm text-muted-foreground">
                 Pregunta {currentQuestionIndex + 1} de {topicQuestions.length}
               </p>
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 size="sm"
-                onClick={handleFinishPractice}
+                onClick={() => void handleFinishPractice()}
+                disabled={finishing}
+                aria-busy={finishing}
               >
-                Finalizar práctica
+                {finishing ? 'Finalizando...' : 'Finalizar práctica'}
               </Button>
             </div>
             <Card>
@@ -485,8 +526,13 @@ export function PracticaPage() {
               </Button>
               <div className="flex-1" />
               {currentQuestionIndex === topicQuestions.length - 1 ? (
-                <Button onClick={handleFinishPractice} className="bg-green-600 hover:bg-green-700">
-                  Terminar Práctica
+                <Button
+                  onClick={() => void handleFinishPractice()}
+                  className="bg-green-600 hover:bg-green-700"
+                  disabled={finishing}
+                  aria-busy={finishing}
+                >
+                  {finishing ? 'Finalizando...' : 'Terminar Práctica'}
                 </Button>
               ) : (
                 <Button onClick={handleNext}>

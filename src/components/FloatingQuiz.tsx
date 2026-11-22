@@ -1,5 +1,7 @@
-import { useState, useEffect, useCallback } from 'react'
-import { getRandomQuestions, type Question } from '../lib/supabase'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { getRandomQuestionsBatch, recordQuestionResponse, type Question } from '../lib/supabase'
+import { selectUnseenQuestions } from '../lib/fase2'
+import { mergeWrongQuestionIds, readWrongQuestionIds, saveWrongQuestionIds } from '../lib/examSession'
 import { Brain, CheckCircle2, XCircle, Sparkles, Trophy, X } from 'lucide-react'
 
 const STORAGE_KEY = 'ascensocim_recent_quiz_ids'
@@ -14,7 +16,11 @@ function getRecentIds(): number[] {
 }
 
 function saveRecentIds(ids: number[]) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids.slice(-MAX_RECENT_IDS))) } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids.slice(-MAX_RECENT_IDS)))
+  } catch (error) {
+    console.warn('[FloatingQuiz] No se pudo guardar el historial', error)
+  }
 }
 
 const PASTEL = {
@@ -51,31 +57,40 @@ export function FloatingQuiz() {
   const [isVisible, setIsVisible] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isClosing, setIsClosing] = useState(false)
+  const [isRestarting, setIsRestarting] = useState(false)
+  const restartingRef = useRef(false)
+  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const loadQuestions = useCallback(async () => {
+  const loadQuestions = useCallback(async (fallback: Question[] = []) => {
     setIsLoading(true)
+    let picked: Question[] = []
     try {
       const recentIds = getRecentIds()
-      let attempts = 0
-      let picked: Question[] = []
 
-      while (attempts < 5) {
-        const all = await getRandomQuestions(QUESTIONS_PER_SESSION + 10)
-        picked = all.filter(q => !recentIds.includes(q.id)).slice(0, QUESTIONS_PER_SESSION)
-        if (picked.length >= QUESTIONS_PER_SESSION) break
-        attempts++
-      }
+      const firstBatch = await getRandomQuestionsBatch(QUESTIONS_PER_SESSION + 18)
+      picked = selectUnseenQuestions(firstBatch, recentIds, QUESTIONS_PER_SESSION)
 
       if (picked.length < QUESTIONS_PER_SESSION) {
-        const all = await getRandomQuestions(QUESTIONS_PER_SESSION)
-        picked = all.slice(0, QUESTIONS_PER_SESSION)
+        const secondBatch = await getRandomQuestionsBatch(QUESTIONS_PER_SESSION + 18)
+        const excluded = [...recentIds, ...picked.map(q => q.id)]
+        picked = selectUnseenQuestions(secondBatch, excluded, QUESTIONS_PER_SESSION - picked.length)
+        picked = [...selectUnseenQuestions(firstBatch, excluded, QUESTIONS_PER_SESSION), ...picked].slice(0, QUESTIONS_PER_SESSION)
       }
 
+      if (picked.length === 0 && fallback.length > 0) picked = fallback
       setQuestions(picked)
       saveRecentIds([...recentIds, ...picked.map(q => q.id)])
-    } catch {
-      const fallback = await getRandomQuestions(QUESTIONS_PER_SESSION)
-      setQuestions(fallback)
+    } catch (error) {
+      console.warn('[FloatingQuiz] No se pudo cargar el banco de preguntas', error)
+      const retryBatch = await getRandomQuestionsBatch(QUESTIONS_PER_SESSION + 18).catch(() => [])
+      const excluded = [...getRecentIds(), ...picked.map(q => q.id)]
+      picked = selectUnseenQuestions(retryBatch, excluded, QUESTIONS_PER_SESSION)
+      if (picked.length < QUESTIONS_PER_SESSION) {
+        picked = retryBatch.slice(0, QUESTIONS_PER_SESSION)
+      }
+      if (picked.length === 0 && fallback.length > 0) picked = fallback
+      setQuestions(picked)
+      saveRecentIds([...excluded, ...picked.map(q => q.id)])
     }
     setIsLoading(false)
   }, [])
@@ -85,18 +100,37 @@ export function FloatingQuiz() {
     if (!shouldShow) return
 
     localStorage.removeItem('quizShowAfterLogin')
-    loadQuestions().then(() => {
+    void loadQuestions().then(() => {
       setIsVisible(true)
     })
   }, [loadQuestions])
+
+  useEffect(() => () => {
+    if (restartTimerRef.current) clearTimeout(restartTimerRef.current)
+  }, [])
 
   const handleSelect = (idx: number) => {
     if (isAnswered) return
     setSelectedIdx(idx)
     setIsAnswered(true)
     const q = questions[currentIdx]
-    const isCorrect = q.options[idx]?.id === q.correctOption
+    const selectedOption = q.options[idx]?.id
+    const isCorrect = selectedOption === q.correctOption
     if (isCorrect) setScore(s => s + 1)
+
+    if (!isCorrect) {
+      saveWrongQuestionIds(mergeWrongQuestionIds(readWrongQuestionIds(), [q.id]))
+    }
+
+    if (selectedOption) {
+      void recordQuestionResponse({
+        question_identifier: String(q.id),
+        selected_option: selectedOption,
+        is_correct: isCorrect,
+      }).catch((error) => {
+        console.warn('[FloatingQuiz] No se pudo guardar la respuesta', error)
+      })
+    }
   }
 
   const handleNext = () => {
@@ -115,22 +149,31 @@ export function FloatingQuiz() {
   }
 
   const handleRestart = () => {
+    if (restartingRef.current) return
+    restartingRef.current = true
+    setIsRestarting(true)
+    const previousQuestions = questions
     setCurrentIdx(0)
     setSelectedIdx(null)
     setIsAnswered(false)
     setScore(0)
     setShowSummary(false)
     setIsClosing(true)
-    setTimeout(async () => {
-      setIsClosing(false)
-      setIsVisible(false)
-      await loadQuestions()
-      setCurrentIdx(0)
-      setSelectedIdx(null)
-      setIsAnswered(false)
-      setScore(0)
-      setShowSummary(false)
-      setIsVisible(true)
+    restartTimerRef.current = setTimeout(async () => {
+      try {
+        await loadQuestions(previousQuestions)
+      } finally {
+        setCurrentIdx(0)
+        setSelectedIdx(null)
+        setIsAnswered(false)
+        setScore(0)
+        setShowSummary(false)
+        setIsVisible(true)
+        setIsClosing(false)
+        restartTimerRef.current = null
+        restartingRef.current = false
+        setIsRestarting(false)
+      }
     }, 350)
   }
 
@@ -164,7 +207,13 @@ export function FloatingQuiz() {
             <p className="text-gray-500 text-sm font-medium">Preparando tus preguntas...</p>
           </div>
         ) : showSummary ? (
-          <SummaryView score={score} total={QUESTIONS_PER_SESSION} onClose={handleClose} onRestart={handleRestart} />
+          <SummaryView
+            score={score}
+            total={QUESTIONS_PER_SESSION}
+            onClose={handleClose}
+            onRestart={handleRestart}
+            isRestarting={isRestarting}
+          />
         ) : (
           <QuestionView
             question={q}
@@ -346,8 +395,7 @@ function QuestionView({
   )
 }
 
-function SummaryView({ score, total, onClose, onRestart }: { score: number; total: number; onClose: () => void; onRestart: () => void }) {
-  const percentage = (score / total) * 100
+function SummaryView({ score, total, onClose, onRestart, isRestarting }: { score: number; total: number; onClose: () => void; onRestart: () => void; isRestarting: boolean }) {
   const isPerfect = score === total
   const isGood = score >= total / 2
 
@@ -401,8 +449,10 @@ function SummaryView({ score, total, onClose, onRestart }: { score: number; tota
           onClick={onRestart}
           className="flex-1 py-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
           style={{ background: 'linear-gradient(135deg, #A78BFA, #60A5FA)' }}
+          disabled={isRestarting}
+          aria-busy={isRestarting}
         >
-          Otro Reto 🔄
+          {isRestarting ? 'Preparando...' : 'Otro Reto 🔄'}
         </button>
         <button
           onClick={onClose}

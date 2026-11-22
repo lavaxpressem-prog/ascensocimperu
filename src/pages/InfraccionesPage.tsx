@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react'
-import { 
-  Page, 
-  PageHeader, 
-  PageTitle, 
-  PageDescription, 
-  PageBody, 
-  DataTable, 
+import { useState, useEffect } from 'react'
+import {
+  Page,
+  PageHeader,
+  PageTitle,
+  PageDescription,
+  PageBody,
+  DataTable,
   Badge,
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-  Input
+  Input,
 } from '@blinkdotnew/ui'
 import { AlertTriangle, Info, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -60,7 +60,9 @@ export function InfraccionesPage() {
         if (error) throw error
         setTransito(data ?? [])
       } catch (err: unknown) {
-        setErrorTransito(err instanceof Error ? err.message : 'Error al cargar reglamento de tránsito')
+        setErrorTransito(
+          err instanceof Error ? err.message : 'Error al cargar reglamento de tránsito',
+        )
       } finally {
         setLoadingTransito(false)
       }
@@ -81,7 +83,9 @@ export function InfraccionesPage() {
         if (error) throw error
         setDisciplinarias(data ?? [])
       } catch (err: unknown) {
-        setErrorDisciplina(err instanceof Error ? err.message : 'Error al cargar infracciones disciplinarias')
+        setErrorDisciplina(
+          err instanceof Error ? err.message : 'Error al cargar infracciones disciplinarias',
+        )
       } finally {
         setLoadingDisciplina(false)
       }
@@ -90,70 +94,80 @@ export function InfraccionesPage() {
   }, [])
 
   const columnsDisciplina = [
-    { 
-      accessorKey: 'codigo', 
+    {
+      accessorKey: 'codigo',
       header: 'Código',
-      cell: ({ row }: any) => <span className="font-bold">{row.original.codigo}</span>
+      cell: ({ row }: any) => <span className="font-bold">{row.original.codigo}</span>,
     },
-    { 
-      accessorKey: 'gravedad', 
+    {
+      accessorKey: 'gravedad',
       header: 'Gravedad',
       cell: ({ row }: any) => (
-        <Badge variant={
-          row.original.gravedad === 'Muy Grave' ? 'destructive' :
-          row.original.gravedad === 'Grave' ? 'default' :
-          'secondary'
-        }>
+        <Badge
+          variant={
+            row.original.gravedad === 'Muy Grave'
+              ? 'destructive'
+              : row.original.gravedad === 'Grave'
+                ? 'default'
+                : 'secondary'
+          }
+        >
           {row.original.gravedad}
         </Badge>
-      )
+      ),
     },
-    { 
-      accessorKey: 'infraccion', 
+    {
+      accessorKey: 'infraccion',
       header: 'Descripción',
-      cell: ({ row }: any) => <span className="text-sm">{row.original.infraccion}</span>
+      cell: ({ row }: any) => <span className="text-sm">{row.original.infraccion}</span>,
     },
-    { 
-      accessorKey: 'sancion', 
+    {
+      accessorKey: 'sancion',
       header: 'Sanción',
-      cell: ({ row }: any) => <span className="font-semibold text-sm">{row.original.sancion}</span>
-    }
+      cell: ({ row }: any) => <span className="font-semibold text-sm">{row.original.sancion}</span>,
+    },
   ]
 
-  const filteredTransito = transito.filter(item =>
-    item.codigo.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.infraccion.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredTransito = transito.filter(
+    (item) =>
+      item.codigo.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.infraccion.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
-  const filteredDisciplina = disciplinarias.filter(item =>
-    item.codigo.toLowerCase().includes(searchQueryDisciplina.toLowerCase()) ||
-    item.infraccion.toLowerCase().includes(searchQueryDisciplina.toLowerCase())
+  const filteredDisciplina = disciplinarias.filter(
+    (item) =>
+      item.codigo.toLowerCase().includes(searchQueryDisciplina.toLowerCase()) ||
+      item.infraccion.toLowerCase().includes(searchQueryDisciplina.toLowerCase()),
   )
 
   const columnsTransito = [
-    { 
-      accessorKey: 'codigo', 
+    {
+      accessorKey: 'codigo',
       header: 'Código',
-      cell: ({ row }: any) => <span className="font-bold">{row.original.codigo}</span>
+      cell: ({ row }: any) => <span className="font-bold">{row.original.codigo}</span>,
     },
-    { 
-      accessorKey: 'calificacion', 
+    {
+      accessorKey: 'calificacion',
       header: 'Gravedad',
       cell: ({ row }: any) => (
-        <Badge variant={
-          row.original.calificacion === 'Muy Grave' ? 'destructive' :
-          row.original.calificacion === 'Grave' ? 'default' :
-          'secondary'
-        }>
+        <Badge
+          variant={
+            row.original.calificacion === 'Muy Grave'
+              ? 'destructive'
+              : row.original.calificacion === 'Grave'
+                ? 'default'
+                : 'secondary'
+          }
+        >
           {row.original.calificacion}
         </Badge>
-      )
+      ),
     },
-    { 
-      accessorKey: 'infraccion', 
+    {
+      accessorKey: 'infraccion',
       header: 'Descripción',
-      cell: ({ row }: any) => <span className="text-sm">{row.original.infraccion}</span>
-    }
+      cell: ({ row }: any) => <span className="text-sm">{row.original.infraccion}</span>,
+    },
   ]
 
   return (
@@ -165,23 +179,28 @@ export function InfraccionesPage() {
             Ley 30714 / Reg. Tránsito
           </Badge>
           <PageTitle className="font-serif">Tabla de Infracciones</PageTitle>
-          <PageDescription>Consulta rápida de infracciones, sanciones y medidas preventivas</PageDescription>
+          <PageDescription>
+            Consulta rápida de infracciones, sanciones y medidas preventivas
+          </PageDescription>
         </div>
       </PageHeader>
-      
+
       <PageBody className="space-y-6">
         <Tabs defaultValue="transito">
           <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="transito">Reglamento de Tránsito</TabsTrigger>
             <TabsTrigger value="disciplina">Régimen Disciplinario</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="transito" className="space-y-4 pt-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 max-w-sm relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input 
-                  placeholder="Buscar código o descripción..." 
+                <Search
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"
+                  size={18}
+                />
+                <Input
+                  placeholder="Buscar código o descripción..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -192,7 +211,7 @@ export function InfraccionesPage() {
                 Valores basados en la UIT vigente
               </div>
             </div>
-            
+
             {loadingTransito ? (
               <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">
                 Cargando infracciones...
@@ -203,21 +222,20 @@ export function InfraccionesPage() {
               </div>
             ) : (
               <div style={{ overflowX: 'auto', width: '100%' }}>
-                <DataTable 
-                  columns={columnsTransito} 
-                  data={filteredTransito} 
-                  searchable={false}
-                />
+                <DataTable columns={columnsTransito} data={filteredTransito} searchable={false} />
               </div>
             )}
           </TabsContent>
-          
+
           <TabsContent value="disciplina" className="space-y-4 pt-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 max-w-sm relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" size={18} />
-                <Input 
-                  placeholder="Buscar código o descripción..." 
+                <Search
+                  className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"
+                  size={18}
+                />
+                <Input
+                  placeholder="Buscar código o descripción..."
                   value={searchQueryDisciplina}
                   onChange={(e) => setSearchQueryDisciplina(e.target.value)}
                   className="pl-10"
@@ -228,7 +246,7 @@ export function InfraccionesPage() {
                 Ley 30714 - Régimen Disciplinario PNP
               </div>
             </div>
-            
+
             {loadingDisciplina ? (
               <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">
                 Cargando infracciones...
@@ -239,9 +257,9 @@ export function InfraccionesPage() {
               </div>
             ) : (
               <div style={{ overflowX: 'auto', width: '100%' }}>
-                <DataTable 
-                  columns={columnsDisciplina} 
-                  data={filteredDisciplina} 
+                <DataTable
+                  columns={columnsDisciplina}
+                  data={filteredDisciplina}
                   searchable={false}
                 />
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { 
   Page, 
   PageHeader, 
@@ -19,7 +19,8 @@ import {
   ChevronRight,
   ChevronLeft,
   ClipboardCheck,
-  AlertTriangle
+  AlertTriangle,
+  Loader2
 } from 'lucide-react'
 import { getQuestionsBatch, shuffleArray, recordStudySession, updateStudySession, recordQuestionResponse, type Question } from '../lib/supabase'
 
@@ -36,35 +37,59 @@ export function PracticaPreguntasPage() {
   const [studySessionId, setStudySessionId] = useState<string | null>(null)
   const [sessionStartedAt, setSessionStartedAt] = useState<Date | null>(null)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const startingRef = useRef(false)
+  const finishingRef = useRef(false)
 
   useEffect(() => {
-    getQuestionsBatch().then(qs => {
-      setAllQuestions(qs)
-      setLoading(false)
-    })
+    void getQuestionsBatch()
+      .then(qs => {
+        setAllQuestions(qs)
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        toast.error(err instanceof Error ? err.message : 'No se pudieron cargar las preguntas')
+        setLoading(false)
+      })
   }, [])
 
   const currentQuestion = practiceQuestions[currentQuestionIndex]
 
   const handleStart = async () => {
-    const shuffled = shuffleArray(allQuestions)
-    setPracticeQuestions(shuffled)
-    setCurrentQuestionIndex(0)
-    setSelectedOption(null)
-    setIsAnswered(false)
-    setIsFinished(false)
-    setScore(0)
-    setIsStarted(true)
+    if (startingRef.current) return
+    if (allQuestions.length === 0) {
+      toast.error('No hay preguntas disponibles')
+      return
+    }
 
-    const now = new Date()
-    setSessionStartedAt(now)
-    const sessionId = await recordStudySession({
-      activity_type: 'practica_preguntas',
-      started_at: now.toISOString(),
-    })
-    setStudySessionId(sessionId)
+    startingRef.current = true
+    setStarting(true)
+    try {
+      const now = new Date()
+      const sessionId = await recordStudySession({
+        activity_type: 'practica_preguntas',
+        started_at: now.toISOString(),
+      })
+      const shuffled = shuffleArray(allQuestions)
 
-    toast.success('Práctica iniciada')
+      setPracticeQuestions(shuffled)
+      setCurrentQuestionIndex(0)
+      setSelectedOption(null)
+      setIsAnswered(false)
+      setIsFinished(false)
+      setScore(0)
+      setStudySessionId(sessionId)
+      setSessionStartedAt(now)
+      setIsStarted(true)
+
+      toast.success('Práctica iniciada')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo iniciar la práctica')
+    } finally {
+      startingRef.current = false
+      setStarting(false)
+    }
   }
 
   const handleOptionSelect = (optionId: string) => {
@@ -77,35 +102,47 @@ export function PracticaPreguntasPage() {
       setScore(prev => prev + 1)
     }
 
-    recordQuestionResponse({
+    void recordQuestionResponse({
       question_identifier: String(currentQuestion.id),
       selected_option: optionId,
       is_correct: isCorrect,
+    }).catch((err: unknown) => {
+      toast.error(err instanceof Error ? err.message : 'No se pudo guardar la respuesta')
     })
   }
 
-  const handleNext = async () => {
-    if (currentQuestionIndex < practiceQuestions.length - 1) {
-      setCurrentQuestionIndex(prev => prev + 1)
-      setSelectedOption(null)
-      setIsAnswered(false)
-    } else {
-      setIsFinished(true)
-
-      const total = practiceQuestions.length
-      const percentage = total > 0 ? Math.round((score / total) * 100) : 0
-
+  const finalizePractice = async (questionsAttempted: number) => {
+    if (finishingRef.current) return
+    finishingRef.current = true
+    setFinishing(true)
+    try {
       if (studySessionId && sessionStartedAt) {
         const durationSeconds = Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000)
         await updateStudySession(studySessionId, {
           ended_at: new Date().toISOString(),
           duration_seconds: durationSeconds,
-          questions_attempted: total,
+          questions_attempted: questionsAttempted,
           questions_correct: score,
         })
       }
-
+      setIsFinished(true)
       toast.success('Práctica finalizada')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo finalizar la práctica')
+    } finally {
+      finishingRef.current = false
+      setFinishing(false)
+      setShowConfirmModal(false)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentQuestionIndex < practiceQuestions.length - 1) {
+      setCurrentQuestionIndex(prev => prev + 1)
+      setSelectedOption(null)
+      setIsAnswered(false)
+    } else {
+      void finalizePractice(practiceQuestions.length)
     }
   }
 
@@ -117,24 +154,8 @@ export function PracticaPreguntasPage() {
     }
   }
 
-  const handleFinish = async () => {
-    setShowConfirmModal(false)
-    setIsFinished(true)
-
-    const total = practiceQuestions.length
-    const questionsAttempted = currentQuestionIndex + (isAnswered ? 1 : 0)
-
-    if (studySessionId && sessionStartedAt) {
-      const durationSeconds = Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000)
-      await updateStudySession(studySessionId, {
-        ended_at: new Date().toISOString(),
-        duration_seconds: durationSeconds,
-        questions_attempted: questionsAttempted,
-        questions_correct: score,
-      })
-    }
-
-    toast.success('Práctica finalizada')
+  const handleFinish = () => {
+    void finalizePractice(currentQuestionIndex + (isAnswered ? 1 : 0))
   }
 
   if (loading || allQuestions.length === 0) {
@@ -184,8 +205,15 @@ export function PracticaPreguntasPage() {
                 <div className="font-bold text-lg">Libre</div>
               </div>
             </div>
-            <Button size="lg" className="w-full" onClick={handleStart}>
-              <Play size={18} className="mr-2" /> Comenzar Práctica
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => void handleStart()}
+              disabled={starting}
+              aria-busy={starting}
+            >
+              {starting ? <Loader2 size={18} className="mr-2 animate-spin" /> : <Play size={18} className="mr-2" />}
+              {starting ? 'Iniciando...' : 'Comenzar Práctica'}
             </Button>
           </Card>
         </PageBody>
@@ -233,7 +261,12 @@ export function PracticaPreguntasPage() {
               <Button variant="outline" className="flex-1" onClick={() => setIsStarted(false)}>
                 Volver al Inicio
               </Button>
-              <Button className="flex-1" onClick={handleStart}>
+              <Button
+                className="flex-1"
+                onClick={() => void handleStart()}
+                disabled={starting}
+                aria-busy={starting}
+              >
                 <RotateCcw size={18} className="mr-2" /> Practicar de Nuevo
               </Button>
             </div>
@@ -341,9 +374,11 @@ export function PracticaPreguntasPage() {
             >
               <ChevronLeft size={20} className="mr-2" /> Anterior
             </Button>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => setShowConfirmModal(true)}
+              disabled={finishing}
+              aria-busy={finishing}
             >
               <AlertTriangle size={20} className="mr-2" /> Finalizar
             </Button>
@@ -380,8 +415,12 @@ export function PracticaPreguntasPage() {
               <Button variant="outline" onClick={() => setShowConfirmModal(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleFinish}>
-                Finalizar
+              <Button
+                onClick={handleFinish}
+                disabled={finishing}
+                aria-busy={finishing}
+              >
+                {finishing ? 'Finalizando...' : 'Finalizar'}
               </Button>
             </div>
           </div>

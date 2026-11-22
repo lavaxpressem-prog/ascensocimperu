@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { 
-  Page, 
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useSearch } from '@tanstack/react-router'
+import {
+  Page,
   PageHeader, 
   PageTitle,
   PageDescription,
@@ -19,53 +20,78 @@ import {
   Play, 
   Pause, 
   RotateCcw,
-  Volume2,
   ChevronRight,
   ChevronLeft,
   RefreshCw,
-  ArrowLeft
+  ArrowLeft,
+  Loader2
 } from 'lucide-react'
 import { getRandomQuestionsBatch, shuffleArray, recordStudySession, updateStudySession, recordExamResult, recordQuestionResponses, type Question } from '../lib/supabase'
+import { formatExamTime as formatTime } from '../lib/dateUtils'
+import { calculateExamResult, elapsedSeconds } from '../lib/exam'
+import { filterQuestionsForReview, mergeWrongQuestionIds, readWrongQuestionIds, saveWrongQuestionIds } from '../lib/examSession'
+import { QuestionAudioButton } from '../components/QuestionAudioButton'
 
 type ResultsView = 'summary' | 'correct' | 'incorrect'
 
+const EXAM_QUESTION_COUNT = 100
+const EXAM_DURATION_SECONDS = 3600
+
 export function ExamPage() {
-  const [mockQuestions, setMockQuestions] = useState<Question[]>([])
+  const search = useSearch({ strict: false }) as { mode?: string }
+  const isWrongReview = search.mode === 'wrong'
+  const [availableQuestions, setAvailableQuestions] = useState<Question[]>([])
   const [examQuestions, setExamQuestions] = useState<Question[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [isExamStarted, setIsExamStarted] = useState(false)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
-  const [timeLeft, setTimeLeft] = useState(3600) // 60 minutes
+  const [timeLeft, setTimeLeft] = useState(EXAM_DURATION_SECONDS)
   const [isPaused, setIsPaused] = useState(false)
   const [isFinished, setIsFinished] = useState(false)
   const [studySessionId, setStudySessionId] = useState<string | null>(null)
   const [sessionStartedAt, setSessionStartedAt] = useState<Date | null>(null)
   const [wrongQuestions, setWrongQuestions] = useState<Question[]>([])
   const [correctQuestions, setCorrectQuestions] = useState<Question[]>([])
-  const [isReviewMode, setIsReviewMode] = useState(false)
   const [resultsView, setResultsView] = useState<ResultsView>('summary')
+  const [starting, setStarting] = useState(false)
+  const [finishing, setFinishing] = useState(false)
   const mountedRef = useRef(true)
+  const startingRef = useRef(false)
   const finishingRef = useRef(false)
+  const finishHandlerRef = useRef<() => void>(() => {})
 
-  const loadQuestions = async () => {
+  const loadQuestions = useCallback(async () => {
     setLoading(true)
     setLoadError(null)
-    console.log('[ExamPage] Mounting - loading 100 random questions...')
+    setReviewNotice(null)
 
     try {
-      const qs = await getRandomQuestionsBatch(100)
+      const qs = await getRandomQuestionsBatch(EXAM_QUESTION_COUNT)
       if (!mountedRef.current) return
 
       if (qs.length === 0) {
-        setLoadError('No se pudieron cargar las preguntas. Verifica tu conexion e intenta de nuevo.')
+        setLoadError('No se pudieron cargar las preguntas. Verifica tu conexión e intenta de nuevo.')
         setLoading(false)
         return
       }
 
-      console.log(`[ExamPage] Loaded ${qs.length} unique questions (IDs: ${qs.map(q => q.id).join(', ')})`)
-      setMockQuestions(qs)
+      if (isWrongReview) {
+        const reviewQuestions = filterQuestionsForReview(qs, readWrongQuestionIds())
+        if (reviewQuestions.length > 0) {
+          setAvailableQuestions(reviewQuestions)
+          setReviewNotice(`Repaso de ${reviewQuestions.length} pregunta(s) fallada(s) guardada(s).`)
+        } else {
+          setAvailableQuestions(qs)
+          setReviewNotice('Aún no hay preguntas falladas guardadas. Se cargó el banco completo.')
+        }
+      } else {
+        setAvailableQuestions(qs)
+      }
+
       setLoading(false)
     } catch (err) {
       if (!mountedRef.current) return
@@ -73,67 +99,66 @@ export function ExamPage() {
       setLoadError('Error al cargar las preguntas. Intenta de nuevo.')
       setLoading(false)
     }
-  }
+  }, [isWrongReview])
 
   useEffect(() => {
     mountedRef.current = true
-    loadQuestions()
+    void loadQuestions()
     return () => { mountedRef.current = false }
-  }, [])
+  }, [loadQuestions])
 
   useEffect(() => {
-    let timer: any
+    let timer: ReturnType<typeof setInterval> | undefined
     if (isExamStarted && !isPaused && timeLeft > 0 && !isFinished) {
       timer = setInterval(() => {
         setTimeLeft(prev => prev - 1)
       }, 1000)
-    } else if (timeLeft === 0) {
-      handleFinish()
+    } else if (timeLeft === 0 && isExamStarted && !isFinished) {
+      finishHandlerRef.current()
     }
-    return () => clearInterval(timer)
+    return () => {
+      if (timer) clearInterval(timer)
+    }
   }, [isExamStarted, isPaused, timeLeft, isFinished])
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, '0')}`
-  }
-
   const handleStart = async () => {
-    setIsExamStarted(true)
-    setCurrentQuestionIndex(0)
-    setSelectedOptions({})
-    setTimeLeft(3600)
-    setIsFinished(false)
-    finishingRef.current = false
-    setStudySessionId(null)
-    setSessionStartedAt(null)
-    setWrongQuestions([])
-    setIsReviewMode(false)
-    setResultsView('summary')
-    setExamQuestions(shuffleArray(mockQuestions))
+    if (startingRef.current) return
+    if (availableQuestions.length === 0) {
+      toast.error('No hay preguntas disponibles')
+      return
+    }
 
-    const now = new Date()
-    setSessionStartedAt(now)
-    const sessionId = await recordStudySession({
-      activity_type: 'simulador',
-      started_at: now.toISOString(),
-    })
-    setStudySessionId(sessionId)
+    startingRef.current = true
+    setStarting(true)
+    try {
+      const now = new Date()
+      const sessionId = await recordStudySession({
+        activity_type: isWrongReview ? 'practica' : 'simulador',
+        started_at: now.toISOString(),
+      })
 
-    toast.success('Simulacro iniciado')
-  }
+      setIsExamStarted(true)
+      setCurrentQuestionIndex(0)
+      setSelectedOptions({})
+      setTimeLeft(EXAM_DURATION_SECONDS)
+      setIsFinished(false)
+      setIsPaused(false)
+      setSaveError(null)
+      finishingRef.current = false
+      setStudySessionId(sessionId)
+      setSessionStartedAt(now)
+      setWrongQuestions([])
+      setCorrectQuestions([])
+      setResultsView('summary')
+      setExamQuestions(shuffleArray(availableQuestions))
 
-  const handleStartReview = () => {
-    if (wrongQuestions.length === 0) return
-    setExamQuestions(wrongQuestions)
-    setCurrentQuestionIndex(0)
-    setSelectedOptions({})
-    setTimeLeft(3600)
-    setIsFinished(false)
-    setIsExamStarted(true)
-    setIsReviewMode(true)
-    toast.success(`Repasando ${wrongQuestions.length} pregunta(s) fallada(s)`)
+      toast.success(isWrongReview ? 'Repaso iniciado' : 'Simulacro iniciado')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'No se pudo iniciar el simulacro')
+    } finally {
+      startingRef.current = false
+      setStarting(false)
+    }
   }
 
   const handleOptionSelect = (questionId: string, optionId: string) => {
@@ -156,6 +181,7 @@ export function ExamPage() {
   const handleFinish = async () => {
     if (finishingRef.current) return
     finishingRef.current = true
+    setFinishing(true)
     setIsFinished(true)
 
     const wrong: Question[] = []
@@ -170,17 +196,26 @@ export function ExamPage() {
     setWrongQuestions(wrong)
     setCorrectQuestions(correctQs)
 
-    const correct = examQuestions.filter(q => selectedOptions[q.id] === q.correctOption).length
-    const total = examQuestions.length
-    const percentage = total > 0 ? Math.round((correct / total) * 100) : 0
+    const failedIds = wrong.map(q => q.id).filter(id => Number.isFinite(id))
+    if (failedIds.length > 0) {
+      saveWrongQuestionIds(mergeWrongQuestionIds(readWrongQuestionIds(), failedIds))
+    }
 
-    await recordExamResult({
-      exam_type: 'simulador',
-      total_questions: total,
-      correct_answers: correct,
-      score_percentage: percentage,
-      time_spent_seconds: sessionStartedAt ? Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000) : 0,
-    })
+    const { correct, total, percentage } = calculateExamResult(examQuestions, selectedOptions)
+    const failedSaves: string[] = []
+
+    try {
+      await recordExamResult({
+        exam_type: isWrongReview ? 'practica' : 'simulador',
+        total_questions: total,
+        correct_answers: correct,
+        score_percentage: percentage,
+        time_spent_seconds: elapsedSeconds(sessionStartedAt),
+      })
+    } catch (err) {
+      console.error('[ExamPage] Error saving exam result:', err)
+      failedSaves.push('resultado')
+    }
 
     const responses = examQuestions
       .filter(q => selectedOptions[q.id])
@@ -189,36 +224,45 @@ export function ExamPage() {
         selected_option: selectedOptions[q.id],
         is_correct: selectedOptions[q.id] === q.correctOption,
       }))
-    await recordQuestionResponses(responses)
+
+    try {
+      await recordQuestionResponses(responses)
+    } catch (err) {
+      console.error('[ExamPage] Error saving responses:', err)
+      failedSaves.push('respuestas')
+    }
 
     if (studySessionId && sessionStartedAt) {
-      const durationSeconds = Math.floor((Date.now() - sessionStartedAt.getTime()) / 1000)
-      await updateStudySession(studySessionId, {
-        ended_at: new Date().toISOString(),
-        duration_seconds: durationSeconds,
-        questions_attempted: total,
-        questions_correct: correct,
-      })
-    }
-
-    toast.success('Examen finalizado')
-  }
-
-  const calculateScore = () => {
-    let correct = 0
-    examQuestions.forEach(q => {
-      if (selectedOptions[q.id] === q.correctOption) {
-        correct++
+      const durationSeconds = elapsedSeconds(sessionStartedAt)
+      try {
+        await updateStudySession(studySessionId, {
+          ended_at: new Date().toISOString(),
+          duration_seconds: durationSeconds,
+          questions_attempted: total,
+          questions_correct: correct,
+        })
+      } catch (err) {
+        console.error('[ExamPage] Error updating study session:', err)
+        failedSaves.push('sesión')
       }
-    })
-    return {
-      correct,
-      total: examQuestions.length,
-      percentage: Math.round((correct / examQuestions.length) * 100)
     }
+
+    if (failedSaves.length > 0) {
+      setSaveError(`No se pudo guardar: ${failedSaves.join(' y ')}.`)
+      toast.error('El examen terminó, pero parte de la información no se guardó.')
+    } else {
+      toast.success('Examen finalizado')
+    }
+    setFinishing(false)
   }
 
-  if (loading || mockQuestions.length === 0) {
+  finishHandlerRef.current = () => {
+    void handleFinish()
+  }
+
+  const calculateScore = () => calculateExamResult(examQuestions, selectedOptions)
+
+  if (loading || availableQuestions.length === 0) {
     return (
       <Page>
         <PageHeader>
@@ -230,14 +274,16 @@ export function ExamPage() {
             {loadError ? (
               <>
                 <p className="text-destructive font-medium">{loadError}</p>
-                <Button onClick={loadQuestions} variant="outline">
+                <Button onClick={() => void loadQuestions()} variant="outline">
                   <RefreshCw size={16} className="mr-2" /> Reintentar
                 </Button>
               </>
             ) : (
               <div className="flex flex-col items-center gap-3">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                <p className="text-muted-foreground">Cargando 100 preguntas aleatorias...</p>
+                <p className="text-muted-foreground">
+                  Cargando {EXAM_QUESTION_COUNT} preguntas aleatorias...
+                </p>
               </div>
             )}
           </Card>
@@ -250,7 +296,9 @@ export function ExamPage() {
     return (
       <Page>
         <PageHeader>
-          <PageTitle className="font-serif">Banco de Preguntas</PageTitle>
+          <PageTitle className="font-serif">
+            {isWrongReview ? 'Repaso de Preguntas Falladas' : 'Banco de Preguntas'}
+          </PageTitle>
           <PageDescription>Simulacro de examen real con tiempo limitado</PageDescription>
         </PageHeader>
         <PageBody className="flex flex-col items-center justify-center py-12">
@@ -259,26 +307,52 @@ export function ExamPage() {
               <Play size={40} className="ml-1" />
             </div>
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold">¿Listo para el simulacro?</h3>
+              <h3 className="text-2xl font-bold">
+                {isWrongReview ? '¿Listo para repasar?' : '¿Listo para el simulacro?'}
+              </h3>
               <p className="text-muted-foreground">
-                Este simulacro consta de 100 preguntas seleccionadas aleatoriamente y tienes 60 minutos para completarlo.
+                Este simulacro consta de {EXAM_QUESTION_COUNT} preguntas seleccionadas
+                aleatoriamente y tienes {formatTime(EXAM_DURATION_SECONDS)} para completarlo.
               </p>
+              {reviewNotice ? (
+                <p className="text-sm text-primary font-medium">{reviewNotice}</p>
+              ) : null}
             </div>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div className="p-3 bg-secondary rounded-lg">
                 <div className="text-muted-foreground">Preguntas</div>
-                <div className="font-bold text-lg">100</div>
+                <div className="font-bold text-lg">{availableQuestions.length}</div>
               </div>
               <div className="p-3 bg-secondary rounded-lg">
                 <div className="text-muted-foreground">Tiempo</div>
-                <div className="font-bold text-lg">60:00</div>
+                <div className="font-bold text-lg">{formatTime(EXAM_DURATION_SECONDS)}</div>
               </div>
             </div>
-            <Button size="lg" className="w-full" onClick={handleStart}>
-              Comenzar Examen
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => void handleStart()}
+              disabled={starting}
+              aria-busy={starting}
+            >
+              {starting ? (
+                <>
+                  <Loader2 size={18} className="mr-2 animate-spin" /> Iniciando...
+                </>
+              ) : isWrongReview ? (
+                'Comenzar Repaso'
+              ) : (
+                'Comenzar Examen'
+              )}
             </Button>
-            <Button size="sm" variant="ghost" className="w-full" onClick={loadQuestions}>
-              <RefreshCw size={14} className="mr-2" /> Obtener otras 100 preguntas
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-full"
+              onClick={() => void loadQuestions()}
+              disabled={starting}
+            >
+              <RefreshCw size={14} className="mr-2" /> Obtener otras preguntas
             </Button>
           </Card>
         </PageBody>
@@ -293,7 +367,7 @@ export function ExamPage() {
     <Page>
       <PageHeader>
         <div className="flex flex-col gap-1">
-          {isReviewMode && (
+          {isWrongReview && (
             <Badge variant="outline" className="w-fit border-orange-500 text-orange-600 dark:text-orange-400">
               <RotateCcw className="w-3 h-3 mr-1" />
               Modo Repaso
@@ -311,8 +385,13 @@ export function ExamPage() {
             {isPaused ? <Play size={18} /> : <Pause size={18} />}
           </Button>
           {!isFinished && (
-            <Button variant="default" onClick={handleFinish}>
-              Finalizar
+            <Button
+              variant="default"
+              onClick={() => void handleFinish()}
+              disabled={finishing}
+              aria-busy={finishing}
+            >
+              {finishing ? 'Finalizando...' : 'Finalizar'}
             </Button>
           )}
         </PageActions>
@@ -321,7 +400,11 @@ export function ExamPage() {
       <PageBody className="max-w-3xl mx-auto space-y-8 py-8">
         {isFinished ? (
           <div className="space-y-6">
-            {/* Results summary view */}
+            {saveError ? (
+              <Card className="border-destructive/30 bg-destructive/5 p-4">
+                <p className="text-sm font-medium text-destructive">{saveError}</p>
+              </Card>
+            ) : null}
             {resultsView === 'summary' && (
               <>
                 <Card className="text-center p-8 space-y-6">
@@ -359,10 +442,24 @@ export function ExamPage() {
                 </Card>
 
                 <div className="flex gap-4">
-                  <Button variant="outline" className="flex-1" onClick={() => { setIsExamStarted(false); setResultsView('summary'); loadQuestions() }}>
+                  <Button
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => {
+                      setIsExamStarted(false)
+                      setResultsView('summary')
+                      void loadQuestions()
+                    }}
+                    disabled={starting}
+                  >
                     Volver al Inicio
                   </Button>
-                  <Button className="flex-1" onClick={handleStart}>
+                  <Button
+                    className="flex-1"
+                    onClick={() => void handleStart()}
+                    disabled={starting}
+                    aria-busy={starting}
+                  >
                     <RotateCcw size={18} className="mr-2" /> Reintentar
                   </Button>
                 </div>
@@ -507,7 +604,7 @@ export function ExamPage() {
                     <ArrowLeft size={18} className="mr-2" /> Volver al Resultado
                   </Button>
                   {wrongQuestions.length > 0 && (
-                    <Button className="flex-1" onClick={handleStart}>
+                    <Button className="flex-1" onClick={() => void handleStart()}>
                       <RotateCcw size={18} className="mr-2" /> Reintentar
                     </Button>
                   )}
@@ -560,9 +657,7 @@ export function ExamPage() {
               </Button>
               
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" title="Reproducir audio">
-                  <Volume2 size={20} className="text-primary" />
-                </Button>
+                <QuestionAudioButton question={currentQuestion} />
               </div>
 
               <Button 

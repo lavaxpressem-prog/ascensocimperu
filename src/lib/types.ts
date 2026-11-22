@@ -67,6 +67,14 @@ export interface AuthUser {
   name: string | null
 }
 
+export interface CurrentAccess {
+  user_id: string
+  role: UserRole
+  status: UserStatus
+  is_admin: boolean
+  is_approved: boolean
+}
+
 export interface LoginPayload {
   email: string
   password: string

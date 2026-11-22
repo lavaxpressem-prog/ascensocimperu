@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Search, Bell, Calendar, Download, GitCompare, BookOpen, Share2, Bookmark,
   ChevronDown, Clock, Send, TrendingUp, RefreshCw, ChevronLeft, ChevronRight,
-  Newspaper, ArrowRight, Eye, FileText, X, Check
+  Eye, FileText, X, Check, Loader2
 } from 'lucide-react'
 import { supabase, getSavedNoticiaIds, toggleSaveNoticia, type Noticia } from '../lib/supabase'
 import { PdfViewerModal } from '../components/PdfViewerModal'
@@ -50,9 +50,9 @@ const historial = [
 ]
 
 const masLeidas = [
-  { titulo: 'Ley N° 30714 - Ley PNP', vistas: '12.4k' },
-  { titulo: 'DS N° 003-2026-IN', vistas: '8.7k' },
-  { titulo: 'RM N° 456-2026-IN', vistas: '7.1k' },
+  { titulo: 'Ley N° 30714 - Ley PNP', vistas: '12.4k', match: '30714' },
+  { titulo: 'DS N° 003-2026-IN', vistas: '8.7k', match: '003-2026' },
+  { titulo: 'RM N° 456-2026-IN', vistas: '7.1k', match: '456-2026' },
 ]
 
 const ultimasMods = [
@@ -114,8 +114,15 @@ export function TemariosPage() {
   const [pdfViewerUrl, setPdfViewerUrl] = useState<string | null>(null)
   const [pdfViewerTitle, setPdfViewerTitle] = useState('')
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
+  const [savingIds, setSavingIds] = useState<string[]>([])
+  const savingIdsRef = useRef<Set<string>>(new Set())
   const [userId, setUserId] = useState<string | null>(null)
   const [notification, setNotification] = useState<string | null>(null)
+  const [fechaSeleccionada, setFechaSeleccionada] = useState<string | null>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const noticiasGridRef = useRef<HTMLDivElement>(null)
+  const historialRef = useRef<HTMLDivElement>(null)
+  const notificacionesRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     supabase
@@ -142,11 +149,11 @@ export function TemariosPage() {
         setSavedIds(new Set(ids))
       }
     }
-    loadUser()
+    void loadUser()
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         setUserId(session.user.id)
-        getSavedNoticiaIds(session.user.id).then(ids => setSavedIds(new Set(ids)))
+        void getSavedNoticiaIds(session.user.id).then(ids => setSavedIds(new Set(ids)))
       } else {
         setUserId(null)
         setSavedIds(new Set())
@@ -179,31 +186,15 @@ export function TemariosPage() {
     setPdfViewerTitle('')
   }, [])
 
-  const handleDownloadPdf = useCallback(async (noticia: Noticia) => {
-    const downloadUrl = noticia.google_drive_download_url || noticia.pdf_url
-    if (!downloadUrl) return
-    try {
-      const response = await fetch(downloadUrl)
-      if (!response.ok) throw new Error('Error al descargar')
-      const blob = await response.blob()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = noticia.pdf_name || `${noticia.titulo.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
-    } catch {
-      window.open(downloadUrl, '_blank')
-    }
-  }, [])
-
   const handleShare = useCallback(async (noticia: Noticia) => {
     const shareUrl = `${window.location.origin}/temarios`
     const shareData = { title: noticia.titulo, text: noticia.descripcion, url: shareUrl }
     if (navigator.share) {
-      try { await navigator.share(shareData) } catch {}
+      try {
+        await navigator.share(shareData)
+      } catch (shareError) {
+        console.warn('[Temarios] No se pudo compartir', shareError)
+      }
     } else {
       try {
         await navigator.clipboard.writeText(shareUrl)
@@ -225,6 +216,9 @@ export function TemariosPage() {
       showNotification('Inicia sesion para guardar noticias')
       return
     }
+    if (savingIdsRef.current.has(noticia.id)) return
+    savingIdsRef.current.add(noticia.id)
+    setSavingIds(prev => [...prev, noticia.id])
     try {
       const isNowSaved = await toggleSaveNoticia(userId, noticia.id)
       setSavedIds(prev => {
@@ -234,10 +228,96 @@ export function TemariosPage() {
         return next
       })
       showNotification(isNowSaved ? 'Noticia guardada' : 'Noticia eliminada de guardados')
-    } catch {
-      showNotification('Error al guardar la noticia')
+    } catch (err: unknown) {
+      showNotification(err instanceof Error ? err.message : 'Error al guardar la noticia')
+    } finally {
+      savingIdsRef.current.delete(noticia.id)
+      setSavingIds(prev => prev.filter(id => id !== noticia.id))
     }
   }, [userId, showNotification])
+
+  const getNoticiaDestacada = useCallback(() => {
+    return noticias.find(n => n.titulo.includes('30714')) ?? noticias[0] ?? null
+  }, [noticias])
+
+  const handleAbrirDestacada = useCallback((accion: 'leer' | 'descargar') => {
+    const noticia = getNoticiaDestacada()
+    if (!noticia) {
+      showNotification('No hay normativas disponibles')
+      return
+    }
+    if (accion === 'leer') {
+      handleLeer(noticia)
+      return
+    }
+    const url = noticia.google_drive_download_url || noticia.google_drive_view_url || noticia.pdf_url
+    if (!url) {
+      showNotification('Esta normativa no tiene PDF disponible')
+      return
+    }
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }, [getNoticiaDestacada, handleLeer, showNotification])
+
+  const handleIrNotificaciones = useCallback(() => {
+    notificacionesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const handleCompararCambios = useCallback(() => {
+    historialRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    showNotification('Comparacion no disponible; revisa el historial de actualizaciones')
+  }, [showNotification])
+
+  const handleFiltros = useCallback(() => {
+    searchInputRef.current?.focus()
+    showNotification('Usa las categorias y el buscador para filtrar noticias')
+  }, [showNotification])
+
+  const handleVerMasNoticias = useCallback(() => {
+    noticiasGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    showNotification(noticias.length ? 'Ya se muestran todas las noticias' : 'No hay noticias disponibles')
+  }, [noticias.length, showNotification])
+
+  const handlePreguntarIA = useCallback(() => {
+    if (!iaInput.trim()) {
+      showNotification('Escribe una pregunta')
+      return
+    }
+    showNotification('El asistente IA no esta disponible en este momento')
+  }, [iaInput, showNotification])
+
+  const handleHistorialPreguntas = useCallback(() => {
+    showNotification('El historial de preguntas no esta disponible')
+  }, [showNotification])
+
+  const handleMasLeida = useCallback((match: string) => {
+    const noticia = noticias.find(n => n.titulo.toLowerCase().includes(match.toLowerCase()))
+    if (!noticia) {
+      showNotification('No se encontro la noticia')
+      return
+    }
+    handleLeer(noticia)
+  }, [noticias, handleLeer, showNotification])
+
+  const handleVerTodasMasLeidas = useCallback(() => {
+    setCategoriaActiva('Todas')
+    setBusqueda('')
+    setFechaSeleccionada(null)
+    noticiasGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
+  const handleVerHistorialCompleto = useCallback(() => {
+    historialRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const handleVerTodasNotificaciones = useCallback(() => {
+    showNotification(notificaciones.map(n => n.texto).join(' · '))
+  }, [showNotification])
+
+  const handleSeleccionarFecha = useCallback((dateStr: string) => {
+    const siguiente = fechaSeleccionada === dateStr ? null : dateStr
+    setFechaSeleccionada(siguiente)
+    showNotification(siguiente ? `Noticias del ${formatDate(dateStr)}` : 'Filtro de fecha eliminado')
+  }, [fechaSeleccionada, showNotification])
 
   const filteredNoticias = noticias.filter((n) => {
     const targetCat = categoriaFilterMap[categoriaActiva] ?? categoriaActiva
@@ -251,7 +331,10 @@ export function TemariosPage() {
       !busqueda ||
       n.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
       n.descripcion.toLowerCase().includes(busqueda.toLowerCase())
-    return matchCat && matchSearch
+    const matchFecha =
+      !fechaSeleccionada ||
+      (n.fecha_publicacion || n.published_at || '').slice(0, 10) === fechaSeleccionada
+    return matchCat && matchSearch && matchFecha
   })
 
   return (
@@ -267,7 +350,7 @@ export function TemariosPage() {
             </div>
             <div className="flex items-center gap-4">
               <span className="hidden sm:inline text-sm text-gray-400">Libros, artículos y leyes de la PNP</span>
-              <div className="relative">
+              <div className="relative" onClick={handleIrNotificaciones}>
                 <Bell size={22} className="text-gray-300" />
                 <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
               </div>
@@ -293,15 +376,15 @@ export function TemariosPage() {
                   <span className="bg-emerald-500 text-white text-xs font-semibold px-2.5 py-0.5 rounded-full">Vigente</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button className="flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg">
+                  <button onClick={() => handleAbrirDestacada('leer')} className="flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors shadow-lg">
                     <BookOpen size={16} />
                     Leer modificación
                   </button>
-                  <button className="flex items-center gap-2 border border-white/30 hover:border-white/50 text-white px-5 py-2.5 rounded-lg text-sm transition-colors">
+                  <button onClick={() => handleAbrirDestacada('descargar')} className="flex items-center gap-2 border border-white/30 hover:border-white/50 text-white px-5 py-2.5 rounded-lg text-sm transition-colors">
                     <Download size={16} />
                     Descargar PDF
                   </button>
-                  <button className="flex items-center gap-2 border border-white/30 hover:border-white/50 text-white px-5 py-2.5 rounded-lg text-sm transition-colors">
+                  <button onClick={handleCompararCambios} className="flex items-center gap-2 border border-white/30 hover:border-white/50 text-white px-5 py-2.5 rounded-lg text-sm transition-colors">
                     <GitCompare size={16} />
                     Comparar cambios
                   </button>
@@ -337,6 +420,7 @@ export function TemariosPage() {
             <div className="flex-1 relative">
               <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
               <input
+                ref={searchInputRef}
                 type="text"
                 placeholder="Buscar por número, título, palabra clave..."
                 value={busqueda}
@@ -344,14 +428,14 @@ export function TemariosPage() {
                 className="w-full bg-[#12161F] border border-gray-700/50 rounded-lg pl-11 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500/50 transition-colors"
               />
             </div>
-            <button className="flex items-center gap-2 bg-[#12161F] border border-gray-700/50 text-gray-300 px-5 py-3 rounded-lg text-sm hover:bg-[#1E2433] transition-colors">
+            <button onClick={handleFiltros} className="flex items-center gap-2 bg-[#12161F] border border-gray-700/50 text-gray-300 px-5 py-3 rounded-lg text-sm hover:bg-[#1E2433] transition-colors">
               <Search size={16} />
               Filtros
             </button>
           </div>
 
           {/* Grid de Noticias */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div ref={noticiasGridRef} className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="bg-[#12161F] border border-gray-700/30 rounded-xl overflow-hidden animate-pulse">
@@ -433,10 +517,17 @@ export function TemariosPage() {
                           <Share2 size={14} />
                         </button>
                         <button
-                          onClick={() => handleToggleSave(noticia)}
+                          onClick={() => void handleToggleSave(noticia)}
                           className="text-gray-400 hover:text-yellow-400 transition-colors"
+                          disabled={savingIds.includes(noticia.id)}
+                          aria-busy={savingIds.includes(noticia.id)}
+                          title={savingIds.includes(noticia.id) ? 'Guardando...' : 'Guardar'}
                         >
-                          <Bookmark size={14} fill={savedIds.has(noticia.id) ? 'currentColor' : 'none'} />
+                          {savingIds.includes(noticia.id) ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Bookmark size={14} fill={savedIds.has(noticia.id) ? 'currentColor' : 'none'} />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -448,7 +539,7 @@ export function TemariosPage() {
 
           {/* Ver más noticias */}
           <div className="flex justify-center">
-            <button className="flex items-center gap-2 text-gray-400 hover:text-yellow-400 text-sm font-medium transition-colors py-2">
+            <button onClick={handleVerMasNoticias} className="flex items-center gap-2 text-gray-400 hover:text-yellow-400 text-sm font-medium transition-colors py-2">
               Ver más noticias
               <ChevronDown size={18} />
             </button>
@@ -457,7 +548,7 @@ export function TemariosPage() {
           {/* Sección Inferior */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Historial de Actualizaciones */}
-            <div className="bg-[#12161F] border border-gray-700/30 rounded-xl p-6">
+            <div ref={historialRef} className="bg-[#12161F] border border-gray-700/30 rounded-xl p-6">
               <div className="flex items-center gap-2 mb-6">
                 <Clock size={18} className="text-yellow-500" />
                 <h3 className="font-bold text-white">Historial de Actualizaciones Normativas</h3>
@@ -497,11 +588,11 @@ export function TemariosPage() {
                   onChange={(e) => setIaInput(e.target.value)}
                   className="flex-1 bg-[#0A0E14] border border-gray-700/50 rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500/50 transition-colors"
                 />
-                <button className="bg-yellow-500 hover:bg-yellow-400 text-black p-2.5 rounded-lg transition-colors">
+                <button onClick={handlePreguntarIA} className="bg-yellow-500 hover:bg-yellow-400 text-black p-2.5 rounded-lg transition-colors">
                   <Send size={16} />
                 </button>
               </div>
-              <button className="w-full mt-3 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
+              <button onClick={handleHistorialPreguntas} className="w-full mt-3 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
                 Ver historial de preguntas
               </button>
             </div>
@@ -518,7 +609,7 @@ export function TemariosPage() {
             </div>
             <div className="space-y-3">
               {masLeidas.map((item, i) => (
-                <div key={i} className="flex items-center justify-between group cursor-pointer">
+                <div key={i} onClick={() => handleMasLeida(item.match)} className="flex items-center justify-between group cursor-pointer">
                   <div className="flex items-center gap-2">
                     <span className="text-gray-600 text-xs font-bold">{i + 1}</span>
                     <span className="text-sm text-gray-300 group-hover:text-yellow-400 transition-colors">{item.titulo}</span>
@@ -530,7 +621,7 @@ export function TemariosPage() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
+            <button onClick={handleVerTodasMasLeidas} className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
               Ver todas
             </button>
           </div>
@@ -552,7 +643,7 @@ export function TemariosPage() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
+            <button onClick={handleVerHistorialCompleto} className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
               Ver historial completo
             </button>
           </div>
@@ -627,6 +718,8 @@ export function TemariosPage() {
                     return (
                       <div
                         key={i}
+                        onClick={() => handleSeleccionarFecha(dateStr)}
+                        aria-pressed={fechaSeleccionada === dateStr}
                         className={`text-[11px] py-1.5 rounded-md cursor-pointer transition-colors ${
                           esHoy
                             ? 'bg-yellow-500 text-black font-bold'
@@ -645,7 +738,7 @@ export function TemariosPage() {
           })()}
 
           {/* Notificaciones */}
-          <div className="bg-[#12161F] border border-gray-700/30 rounded-xl p-5">
+          <div ref={notificacionesRef} className="bg-[#12161F] border border-gray-700/30 rounded-xl p-5">
             <div className="flex items-center gap-2 mb-4">
               <Bell size={16} className="text-yellow-500" />
               <h3 className="font-bold text-white text-sm">Notificaciones recientes</h3>
@@ -661,7 +754,7 @@ export function TemariosPage() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
+            <button onClick={handleVerTodasNotificaciones} className="w-full mt-4 text-sm text-gray-400 hover:text-yellow-400 transition-colors py-2 border border-gray-700/30 rounded-lg hover:border-yellow-500/30">
               Ver todas
             </button>
           </div>
@@ -733,11 +826,21 @@ export function TemariosPage() {
                 Compartir
               </button>
               <button
-                onClick={() => handleToggleSave(selectedNoticia)}
+                onClick={() => void handleToggleSave(selectedNoticia)}
                 className="flex items-center gap-2 border border-white/30 hover:border-white/50 text-white px-4 py-2 rounded-lg text-sm transition-colors"
+                disabled={savingIds.includes(selectedNoticia.id)}
+                aria-busy={savingIds.includes(selectedNoticia.id)}
               >
-                <Bookmark size={14} fill={savedIds.has(selectedNoticia.id) ? 'currentColor' : 'none'} />
-                {savedIds.has(selectedNoticia.id) ? 'Guardado' : 'Guardar'}
+                {savingIds.includes(selectedNoticia.id) ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Bookmark size={14} fill={savedIds.has(selectedNoticia.id) ? 'currentColor' : 'none'} />
+                )}
+                {savingIds.includes(selectedNoticia.id)
+                  ? 'Guardando...'
+                  : savedIds.has(selectedNoticia.id)
+                  ? 'Guardado'
+                  : 'Guardar'}
               </button>
             </div>
           </div>

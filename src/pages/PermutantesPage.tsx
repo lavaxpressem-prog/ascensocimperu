@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Page,
   PageHeader,
@@ -9,7 +9,7 @@ import {
   Input,
   Button,
   Badge,
-  toast
+  toast,
 } from '@blinkdotnew/ui'
 import {
   ArrowRightLeft,
@@ -20,13 +20,11 @@ import {
   Trash2,
   ToggleLeft,
   ToggleRight,
-  Search,
   Filter,
   X,
   ExternalLink,
-  Loader2
+  Loader2,
 } from 'lucide-react'
-import { useAuth } from '../lib/AuthProvider'
 import {
   getPermutasDisponibles,
   getMyPermutas,
@@ -34,8 +32,10 @@ import {
   updatePermuta,
   deletePermuta,
   togglePermutaEstado,
-  type Permuta
+  type Permuta,
 } from '../lib/supabase'
+import { useAuth } from '../lib/AuthProvider'
+import { buildWhatsAppUrl } from '../lib/contentSafety'
 
 type TabType = 'disponibles' | 'mis_permutas'
 
@@ -45,32 +45,35 @@ export function PermutantesPage() {
   const [permutas, setPermutas] = useState<Permuta[]>([])
   const [misPermutas, setMisPermutas] = useState<Permuta[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [filters, setFilters] = useState({
     unidad_origen: '',
     unidad_destino: '',
-    solo_disponibles: true
+    solo_disponibles: true,
   })
 
   // Form state
   const [formData, setFormData] = useState({
     unidad_origen: '',
     unidad_destino: '',
-    telefono: ''
+    telefono: '',
   })
   const [submitting, setSubmitting] = useState(false)
+  const [pendingPermutaAction, setPendingPermutaAction] = useState<'toggle' | 'delete' | null>(null)
+  const [pendingPermutaId, setPendingPermutaId] = useState<string | null>(null)
+  const permutaActionRef = useRef(false)
 
   const fetchPermutas = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     try {
-      const [disponibles, propias] = await Promise.all([
-        getPermutasDisponibles(),
-        getMyPermutas()
-      ])
+      const [disponibles, propias] = await Promise.all([getPermutasDisponibles(), getMyPermutas()])
       setPermutas(disponibles)
       setMisPermutas(propias)
     } catch {
+      setLoadError('No se pudieron cargar las permutas')
       toast.error('Error al cargar las permutas')
     } finally {
       setLoading(false)
@@ -78,7 +81,7 @@ export function PermutantesPage() {
   }, [])
 
   useEffect(() => {
-    fetchPermutas()
+    void fetchPermutas()
   }, [fetchPermutas])
 
   const resetForm = () => {
@@ -90,12 +93,18 @@ export function PermutantesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!formData.unidad_origen.trim() || !formData.unidad_destino.trim() || !formData.telefono.trim()) {
+    if (
+      !formData.unidad_origen.trim() ||
+      !formData.unidad_destino.trim() ||
+      !formData.telefono.trim()
+    ) {
       toast.error('Todos los campos son obligatorios')
       return
     }
 
-    if (formData.unidad_origen.trim().toUpperCase() === formData.unidad_destino.trim().toUpperCase()) {
+    if (
+      formData.unidad_origen.trim().toUpperCase() === formData.unidad_destino.trim().toUpperCase()
+    ) {
       toast.error('La unidad de origen y destino no pueden ser iguales')
       return
     }
@@ -111,21 +120,21 @@ export function PermutantesPage() {
         await updatePermuta(editingId, {
           unidad_origen: formData.unidad_origen.trim(),
           unidad_destino: formData.unidad_destino.trim(),
-          telefono: formData.telefono.trim()
+          telefono: formData.telefono.trim(),
         })
         toast.success('Permuta actualizada correctamente')
       } else {
         await createPermuta({
           unidad_origen: formData.unidad_origen.trim(),
           unidad_destino: formData.unidad_destino.trim(),
-          telefono: formData.telefono.trim()
+          telefono: formData.telefono.trim(),
         })
         toast.success('Permuta publicada correctamente')
       }
       resetForm()
-      fetchPermutas()
-    } catch (err: any) {
-      toast.error(err?.message || 'Error al guardar la permuta')
+      await fetchPermutas()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Error al guardar la permuta')
     } finally {
       setSubmitting(false)
     }
@@ -135,43 +144,73 @@ export function PermutantesPage() {
     setFormData({
       unidad_origen: permuta.unidad_origen,
       unidad_destino: permuta.unidad_destino,
-      telefono: permuta.telefono
+      telefono: permuta.telefono,
     })
     setEditingId(permuta.id)
     setShowForm(true)
   }
 
   const handleToggleEstado = async (id: string, currentEstado: 'DISPONIBLE' | 'NO_DISPONIBLE') => {
+    if (permutaActionRef.current) return
+    permutaActionRef.current = true
+    setPendingPermutaAction('toggle')
+    setPendingPermutaId(id)
     try {
       await togglePermutaEstado(id, currentEstado)
-      toast.success(currentEstado === 'DISPONIBLE' ? 'Marcada como no disponible' : 'Marcada como disponible')
-      fetchPermutas()
-    } catch {
-      toast.error('Error al cambiar el estado')
+      toast.success(
+        currentEstado === 'DISPONIBLE' ? 'Marcada como no disponible' : 'Marcada como disponible',
+      )
+      await fetchPermutas()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Error al cambiar el estado')
+    } finally {
+      permutaActionRef.current = false
+      setPendingPermutaAction(null)
+      setPendingPermutaId(null)
     }
   }
 
   const handleDelete = async (id: string) => {
+    if (permutaActionRef.current) return
     if (!confirm('¿Estás seguro de eliminar esta publicación?')) return
+    permutaActionRef.current = true
+    setPendingPermutaAction('delete')
+    setPendingPermutaId(id)
     try {
       await deletePermuta(id)
       toast.success('Publicación eliminada')
-      fetchPermutas()
-    } catch {
-      toast.error('Error al eliminar la publicación')
+      await fetchPermutas()
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Error al eliminar la publicación')
+    } finally {
+      permutaActionRef.current = false
+      setPendingPermutaAction(null)
+      setPendingPermutaId(null)
     }
   }
 
   const handleContactar = (telefono: string) => {
-    const cleanPhone = telefono.replace(/\D/g, '')
-    const whatsappUrl = `https://wa.me/51${cleanPhone}`
-    window.open(whatsappUrl, '_blank')
+    const whatsappUrl = buildWhatsAppUrl(telefono)
+    if (!whatsappUrl) {
+      toast.error('El número de contacto no es válido')
+      return
+    }
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
   }
 
-  const filteredPermutas = permutas.filter(p => {
+  const filteredPermutas = permutas.filter((p) => {
+    if (authUser && p.user_id === authUser.id) return false
     if (filters.solo_disponibles && p.estado !== 'DISPONIBLE') return false
-    if (filters.unidad_origen && !p.unidad_origen.toLowerCase().includes(filters.unidad_origen.toLowerCase())) return false
-    if (filters.unidad_destino && !p.unidad_destino.toLowerCase().includes(filters.unidad_destino.toLowerCase())) return false
+    if (
+      filters.unidad_origen &&
+      !p.unidad_origen.toLowerCase().includes(filters.unidad_origen.toLowerCase())
+    )
+      return false
+    if (
+      filters.unidad_destino &&
+      !p.unidad_destino.toLowerCase().includes(filters.unidad_destino.toLowerCase())
+    )
+      return false
     return true
   })
 
@@ -181,9 +220,10 @@ export function PermutantesPage() {
         <div className="flex items-start justify-between">
           <Badge
             variant={permuta.estado === 'DISPONIBLE' ? 'default' : 'secondary'}
-            className={permuta.estado === 'DISPONIBLE'
-              ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-              : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+            className={
+              permuta.estado === 'DISPONIBLE'
+                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
             }
           >
             {permuta.estado === 'DISPONIBLE' ? 'DISPONIBLE' : 'NO DISPONIBLE'}
@@ -194,22 +234,47 @@ export function PermutantesPage() {
                 onClick={() => handleEdit(permuta)}
                 className="p-1.5 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
                 title="Editar"
+                disabled={pendingPermutaId !== null}
               >
                 <Edit2 size={16} />
               </button>
               <button
-                onClick={() => handleToggleEstado(permuta.id, permuta.estado)}
+                onClick={() => void handleToggleEstado(permuta.id, permuta.estado)}
                 className="p-1.5 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
-                title={permuta.estado === 'DISPONIBLE' ? 'Marcar no disponible' : 'Marcar disponible'}
+                title={
+                  pendingPermutaId === permuta.id && pendingPermutaAction === 'toggle'
+                    ? 'Actualizando...'
+                    : permuta.estado === 'DISPONIBLE'
+                    ? 'Marcar no disponible'
+                    : 'Marcar disponible'
+                }
+                disabled={pendingPermutaId !== null}
+                aria-busy={pendingPermutaId === permuta.id && pendingPermutaAction === 'toggle'}
               >
-                {permuta.estado === 'DISPONIBLE' ? <ToggleRight size={16} /> : <ToggleLeft size={16} />}
+                {pendingPermutaId === permuta.id && pendingPermutaAction === 'toggle' ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : permuta.estado === 'DISPONIBLE' ? (
+                  <ToggleRight size={16} />
+                ) : (
+                  <ToggleLeft size={16} />
+                )}
               </button>
               <button
-                onClick={() => handleDelete(permuta.id)}
+                onClick={() => void handleDelete(permuta.id)}
                 className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
-                title="Eliminar"
+                title={
+                  pendingPermutaId === permuta.id && pendingPermutaAction === 'delete'
+                    ? 'Eliminando...'
+                    : 'Eliminar'
+                }
+                disabled={pendingPermutaId !== null}
+                aria-busy={pendingPermutaId === permuta.id && pendingPermutaAction === 'delete'}
               >
-                <Trash2 size={16} />
+                {pendingPermutaId === permuta.id && pendingPermutaAction === 'delete' ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Trash2 size={16} />
+                )}
               </button>
             </div>
           )}
@@ -266,7 +331,9 @@ export function PermutantesPage() {
             PERMUTAS
           </Badge>
           <PageTitle className="font-serif">Permutantes</PageTitle>
-          <PageDescription>Encuentra o publica una oportunidad de permuta entre unidades.</PageDescription>
+          <PageDescription>
+            Encuentra o publica una oportunidad de permuta entre unidades.
+          </PageDescription>
         </div>
       </PageHeader>
 
@@ -315,7 +382,9 @@ export function PermutantesPage() {
                   <Input
                     placeholder="Ej: COMISARÍA SAN MIGUEL"
                     value={formData.unidad_origen}
-                    onChange={(e) => setFormData(prev => ({ ...prev, unidad_origen: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, unidad_origen: e.target.value }))
+                    }
                     required
                   />
                 </div>
@@ -324,7 +393,9 @@ export function PermutantesPage() {
                   <Input
                     placeholder="Ej: COMISARÍA MIRAFLORES"
                     value={formData.unidad_destino}
-                    onChange={(e) => setFormData(prev => ({ ...prev, unidad_destino: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, unidad_destino: e.target.value }))
+                    }
                     required
                   />
                 </div>
@@ -335,7 +406,7 @@ export function PermutantesPage() {
                   <Input
                     placeholder="Ej: 987654321"
                     value={formData.telefono}
-                    onChange={(e) => setFormData(prev => ({ ...prev, telefono: e.target.value }))}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, telefono: e.target.value }))}
                     required
                   />
                 </div>
@@ -369,15 +440,21 @@ export function PermutantesPage() {
                 <Input
                   placeholder="Buscar por origen..."
                   value={filters.unidad_origen}
-                  onChange={(e) => setFilters(prev => ({ ...prev, unidad_origen: e.target.value }))}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, unidad_origen: e.target.value }))
+                  }
                 />
               </div>
               <div>
-                <label className="text-xs text-muted-foreground mb-1 block">Unidad de Destino</label>
+                <label className="text-xs text-muted-foreground mb-1 block">
+                  Unidad de Destino
+                </label>
                 <Input
                   placeholder="Buscar por destino..."
                   value={filters.unidad_destino}
-                  onChange={(e) => setFilters(prev => ({ ...prev, unidad_destino: e.target.value }))}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, unidad_destino: e.target.value }))
+                  }
                 />
               </div>
               <div className="flex items-end">
@@ -385,12 +462,25 @@ export function PermutantesPage() {
                   variant="outline"
                   size="sm"
                   className="w-full gap-2"
-                  onClick={() => setFilters({ unidad_origen: '', unidad_destino: '', solo_disponibles: true })}
+                  onClick={() =>
+                    setFilters({ unidad_origen: '', unidad_destino: '', solo_disponibles: true })
+                  }
                 >
                   <X size={14} />
                   Limpiar filtros
                 </Button>
               </div>
+            </div>
+          </Card>
+        )}
+
+        {loadError && (
+          <Card className="p-4 mb-6 border-destructive text-destructive">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-sm">{loadError}</p>
+              <Button variant="outline" size="sm" onClick={() => void fetchPermutas()}>
+                Reintentar
+              </Button>
             </div>
           </Card>
         )}
@@ -405,7 +495,8 @@ export function PermutantesPage() {
             <div className="mb-4">
               <h2 className="text-lg font-semibold">Permutas Disponibles</h2>
               <p className="text-sm text-muted-foreground">
-                {filteredPermutas.length} publicación{filteredPermutas.length !== 1 ? 'es' : ''} encontrada{filteredPermutas.length !== 1 ? 's' : ''}
+                {filteredPermutas.length} publicación{filteredPermutas.length !== 1 ? 'es' : ''}{' '}
+                encontrada{filteredPermutas.length !== 1 ? 's' : ''}
               </p>
             </div>
             {filteredPermutas.length === 0 ? (
@@ -422,7 +513,7 @@ export function PermutantesPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredPermutas.map(permuta => renderPermutaCard(permuta, false))}
+                {filteredPermutas.map((permuta) => renderPermutaCard(permuta, false))}
               </div>
             )}
           </>
@@ -441,14 +532,20 @@ export function PermutantesPage() {
                 <p className="text-muted-foreground mb-4">
                   Crea tu primera publicación de permuta para encontrar un intercambio.
                 </p>
-                <Button onClick={() => { setShowForm(true); setActiveTab('disponibles') }} className="gap-2">
+                <Button
+                  onClick={() => {
+                    setShowForm(true)
+                    setActiveTab('disponibles')
+                  }}
+                  className="gap-2"
+                >
                   <Plus size={16} />
                   Publicar permuta
                 </Button>
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {misPermutas.map(permuta => renderPermutaCard(permuta, true))}
+                {misPermutas.map((permuta) => renderPermutaCard(permuta, true))}
               </div>
             )}
           </>

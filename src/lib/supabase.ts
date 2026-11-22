@@ -1,5 +1,7 @@
 import { createBrowserClient } from '@supabase/ssr'
-import type { Profile, ModuleWithAccess, ActivityLog } from './types'
+import type { Profile, ModuleWithAccess, ActivityLog, CurrentAccess, UserRole, UserStatus } from './types'
+import { isPublishedNews, normalizeNewsUpdate, sessionDurationSeconds } from './fase2'
+import type { NewsPublicationRow } from './fase2'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -9,6 +11,46 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey)
+
+const USER_ROLES: readonly UserRole[] = ['admin', 'user', 'supervisor']
+const USER_STATUSES: readonly UserStatus[] = ['pending', 'approved', 'suspended', 'locked']
+
+function isUserRole(value: unknown): value is UserRole {
+  return typeof value === 'string' && USER_ROLES.includes(value as UserRole)
+}
+
+function isUserStatus(value: unknown): value is UserStatus {
+  return typeof value === 'string' && USER_STATUSES.includes(value as UserStatus)
+}
+
+function isMissingCurrentAccessRpc(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const code = 'code' in error && typeof error.code === 'string' ? error.code : ''
+  const message =
+    'message' in error && typeof error.message === 'string' ? error.message.toLowerCase() : ''
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    (message.includes('get_current_access') &&
+      (message.includes('could not find the function') || message.includes('does not exist')))
+  )
+}
+
+function toCurrentAccess(value: unknown, expectedUserId?: string): CurrentAccess | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const userId = row.user_id
+  if (typeof userId !== 'string' || !userId) return null
+  if (expectedUserId && userId !== expectedUserId) return null
+  if (!isUserRole(row.role) || !isUserStatus(row.status)) return null
+  return {
+    user_id: userId,
+    role: row.role,
+    status: row.status,
+    is_admin: row.role === 'admin' && row.status === 'approved',
+    is_approved: row.status === 'approved',
+  }
+}
 
 // ── Auth helpers ──
 
@@ -54,6 +96,38 @@ export async function getProfile(userId: string): Promise<Profile | null> {
     .eq('id', userId)
     .single()
   return data
+}
+
+export async function getCurrentAccess(): Promise<CurrentAccess | null> {
+  try {
+    const { data, error } = await supabase.rpc('get_current_access')
+    if (!error) {
+      const row = Array.isArray(data) ? data[0] : data
+      return toCurrentAccess(row)
+    }
+    if (!isMissingCurrentAccessRpc(error)) return null
+  } catch (error) {
+    if (!isMissingCurrentAccessRpc(error)) return null
+  }
+
+  try {
+    const { data: authData, error: authError } = await supabase.auth.getUser()
+    if (authError || !authData?.user?.id) return null
+
+    const userId = authData.user.id
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, role, status')
+      .eq('id', userId)
+      .maybeSingle()
+
+    if (error || !data) return null
+    const profile = data as { id?: unknown; role?: unknown; status?: unknown }
+    if (profile.id !== userId) return null
+    return toCurrentAccess({ user_id: userId, role: profile.role, status: profile.status }, userId)
+  } catch {
+    return null
+  }
 }
 
 export async function updateProfile(userId: string, updates: Partial<Profile>) {
@@ -318,10 +392,11 @@ export async function getComisarias(): Promise<Comisaria[]> {
   while (true) {
     const { data, error } = await supabase
       .from('comisarias_nacional')
-      .select('*')
+      .select('id, nombre, direccion, telefono, distrito, provincia, departamento, comando_superior, region_policial, categoria, created_at')
       .order('nombre')
       .range(offset, offset + PAGE_SIZE - 1)
-    if (error || !data || data.length === 0) break
+    if (error) throw error
+    if (!data || data.length === 0) break
     all.push(...(data as Comisaria[]))
     if (data.length < PAGE_SIZE) break
     offset += PAGE_SIZE
@@ -400,28 +475,39 @@ function rowToQuestion(row: QuestionRow): Question {
 
 const PREGUNTAS_COLUMNS = 'id, numero, pregunta, opciones, respuesta_correcta, indice_correcto, ubicacion, codigo, materia_id, created_at'
 
+async function fetchPreguntasPage(offset: number, limit: number): Promise<QuestionRow[]> {
+  try {
+    const { data, error } = await supabase.rpc('get_questions_page_fase2', {
+      p_limit: limit,
+      p_offset: offset,
+    })
+    if (!error && Array.isArray(data)) return data as QuestionRow[]
+  } catch {
+    const { data, error } = await supabase
+      .from('preguntas')
+      .select(PREGUNTAS_COLUMNS)
+      .order('id', { ascending: true })
+      .range(offset, offset + limit - 1)
+    return error ? [] : (data as QuestionRow[] | null) ?? []
+  }
+
+  const { data, error } = await supabase
+    .from('preguntas')
+    .select(PREGUNTAS_COLUMNS)
+    .order('id', { ascending: true })
+    .range(offset, offset + limit - 1)
+  return error ? [] : (data as QuestionRow[] | null) ?? []
+}
+
 async function fetchAllPreguntas(): Promise<QuestionRow[]> {
   const allRows: QuestionRow[] = []
   let offset = 0
 
   while (true) {
-    let query = supabase
-      .from('preguntas')
-      .select(PREGUNTAS_COLUMNS)
-      .order('id', { ascending: true })
-      .range(offset, offset + PAGE_SIZE - 1)
+    const data = await fetchPreguntasPage(offset, PAGE_SIZE)
+    if (data.length === 0) break
 
-    const { data, error, status, statusText } = await query
-
-    console.log('[fetchAllPreguntas] status:', status, statusText)
-    console.log('[fetchAllPreguntas] data:', data)
-    if (error) {
-      console.error('[fetchAllPreguntas] error:', JSON.stringify(error, null, 2))
-      break
-    }
-    if (!data || data.length === 0) break
-
-    allRows.push(...(data as QuestionRow[]))
+    allRows.push(...data)
 
     if (data.length < PAGE_SIZE) break
     offset += PAGE_SIZE
@@ -444,104 +530,80 @@ export async function getQuestionsCount(): Promise<number> {
 }
 
 export async function getQuestionsByMateria(materiaId: number): Promise<Question[]> {
-  const rows = await fetchAllPreguntas()
+  let rows: QuestionRow[] = []
 
-  // Filtrar por materia_id de la DB (clasificación oficial)
-  const filtered = rows.filter(row => row.materia_id === materiaId)
-
-  // Fallback: si no hay preguntas con ese materia_id, usar classifyQuestion
-  if (filtered.length === 0) {
-    console.log(`[getQuestionsByMateria] Sin resultados para materia_id=${materiaId}, usando classifyQuestion como fallback`)
-    const topicMap = new Map<string, number>()
-    let idx = 0
-    for (const row of rows) {
-      const topic = classifyQuestion(row)
-      if (!topicMap.has(topic)) {
-        topicMap.set(topic, idx)
-        idx++
-      }
-    }
-    const topicEntries = Array.from(topicMap.entries())
-    const entry = topicEntries.find(([, id]) => id === materiaId)
-    if (!entry) return rows.map(rowToQuestion)
-    const topicName = entry[0]
-    return rows
-      .filter(row => classifyQuestion(row) === topicName)
-      .map(rowToQuestion)
+  try {
+    const { data, error } = await supabase.rpc('get_questions_by_materia_fase2', {
+      p_materia_id: materiaId,
+      p_limit: 2000,
+    })
+    if (!error && Array.isArray(data)) rows = data as QuestionRow[]
+  } catch {
+    rows = []
   }
 
-  return filtered.map(rowToQuestion)
+  if (rows.length === 0) {
+    const { data, error } = await supabase
+      .from('preguntas')
+      .select(PREGUNTAS_COLUMNS)
+      .eq('materia_id', materiaId)
+      .order('id')
+      .limit(2000)
+    if (!error) rows = (data as QuestionRow[] | null) ?? []
+  }
+
+  if (rows.length > 0) return rows.map(rowToQuestion)
+
+  const allRows = await fetchAllPreguntas()
+  const topicMap = new Map<string, number>()
+  let idx = 0
+  for (const row of allRows) {
+    const topic = classifyQuestion(row)
+    if (!topicMap.has(topic)) {
+      topicMap.set(topic, idx)
+      idx++
+    }
+  }
+  const topicEntries = Array.from(topicMap.entries())
+  const entry = topicEntries.find(([, id]) => id === materiaId)
+  if (!entry) return allRows.map(rowToQuestion)
+  const topicName = entry[0]
+  return allRows
+    .filter(row => classifyQuestion(row) === topicName)
+    .map(rowToQuestion)
 }
 
 export async function getRandomQuestions(count: number): Promise<Question[]> {
-  const rows = await fetchAllPreguntas()
-  const shuffled = rows.sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count).map(rowToQuestion)
+  return getRandomQuestionsBatch(count)
 }
 
-// ── Random questions via RPC (efficient server-side selection) ──
-// Selecciona N preguntas aleatorias directamente en PostgreSQL.
-// Si la RPC falla (funcion no existe, error de permisos, etc.),
-// usa un fallback client-side que carga todas las preguntas y
-// selecciona N aleatoriamente con Fisher-Yates.
+export async function getRandomQuestionsBatch(count: number = 100): Promise<Question[]> {
+  const bounded = Math.min(Math.max(Math.trunc(count) || 100, 1), 200)
 
-export async function getRandomQuestionsBatch(count: number = 100, _attempt: number = 0): Promise<Question[]> {
-  const MAX_ATTEMPTS = 3
-  try {
-    const { data, error } = await supabase.rpc('get_random_questions', { count })
+  for (const rpcName of ['get_random_questions_fase2', 'get_random_questions']) {
+    try {
+      const { data, error } = await supabase.rpc(rpcName, { count: bounded })
+      if (error || !Array.isArray(data) || data.length === 0) continue
 
-    if (error) {
-      console.warn('[getRandomQuestionsBatch] RPC error, using fallback:', error.message || JSON.stringify(error))
-      return await fallbackRandomQuestions(count)
+      const seen = new Set<number>()
+      const uniqueRows = (data as QuestionRow[]).filter(row => {
+        if (seen.has(row.id)) return false
+        seen.add(row.id)
+        return true
+      })
+
+      if (uniqueRows.length > 0) return uniqueRows.map(rowToQuestion)
+    } catch {
+      continue
     }
-
-    if (!data || !Array.isArray(data) || data.length === 0) {
-      console.warn('[getRandomQuestionsBatch] RPC returned empty, using fallback')
-      return await fallbackRandomQuestions(count)
-    }
-
-    // Validar unicidad de IDs
-    const ids = data.map((r: QuestionRow) => r.id)
-    const uniqueIds = new Set(ids)
-    if (uniqueIds.size !== ids.length) {
-      if (_attempt < MAX_ATTEMPTS) {
-        console.warn(`[getRandomQuestionsBatch] Duplicate IDs detected (${ids.length} total, ${uniqueIds.size} unique). Retry ${_attempt + 1}/${MAX_ATTEMPTS}...`)
-        return await getRandomQuestionsBatch(count, _attempt + 1)
-      }
-      console.warn(`[getRandomQuestionsBatch] Duplicates persist after ${MAX_ATTEMPTS} attempts, using fallback`)
-      return await fallbackRandomQuestions(count)
-    }
-
-    console.log(`[getRandomQuestionsBatch] RPC success: ${data.length} unique questions`)
-    return (data as QuestionRow[]).map(rowToQuestion)
-  } catch (err) {
-    console.warn('[getRandomQuestionsBatch] Unexpected error, using fallback:', err)
-    return await fallbackRandomQuestions(count)
   }
+
+  return fallbackRandomQuestions(bounded)
 }
 
-// Fallback: si la RPC no existe o falla, descarga todas las preguntas
-// y selecciona N aleatoriamente en el cliente. Menos eficiente pero
-// garantiza que el usuario siempre reciba preguntas.
 async function fallbackRandomQuestions(count: number): Promise<Question[]> {
-  console.log('[fallbackRandomQuestions] Loading all questions for client-side selection...')
   const allRows = await fetchAllPreguntas()
-
-  if (allRows.length === 0) {
-    console.error('[fallbackRandomQuestions] No questions found in database')
-    return []
-  }
-
-  // Fisher-Yates shuffle para seleccion real
-  const shuffled = [...allRows]
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
-  }
-
-  const selected = shuffled.slice(0, Math.min(count, shuffled.length))
-  console.log(`[fallbackRandomQuestions] Selected ${selected.length} questions from ${allRows.length} total`)
-  return selected.map(rowToQuestion)
+  return shuffleArray(allRows).slice(0, Math.min(count, allRows.length)).map(rowToQuestion)
 }
 
 // ── Fisher-Yates shuffle ──
@@ -602,22 +664,29 @@ export interface TopicWithCount {
 }
 
 export async function getTopicsWithCount(): Promise<TopicWithCount[]> {
-  // Obtener materias desde la DB
+  try {
+    const { data, error } = await supabase.rpc('get_topics_with_count_fase2')
+    if (!error && Array.isArray(data) && data.length > 0) {
+      return (data as TopicWithCount[]).map(t => ({
+        id: t.id,
+        nombre: t.nombre,
+        count: Number(t.count),
+      }))
+    }
+  } catch {
+    return getTopicsWithCountFallback()
+  }
+
   const { data: materias, error: materiasError } = await supabase
     .from('materias')
     .select('id, nombre')
     .order('id')
 
   if (materiasError || !materias || materias.length === 0) {
-    console.log('[getTopicsWithCount] Error o tabla materias vacía, usando classifyQuestion como fallback')
     return getTopicsWithCountFallback()
   }
 
-  // Obtener todas las preguntas
   const rows = await fetchAllPreguntas()
-  console.log('[PracticaPage] Total preguntas cargadas:', rows.length)
-
-  // Contar por materia_id
   const materiaCounts = new Map<number, number>()
   for (const row of rows) {
     const mid = row.materia_id
@@ -626,27 +695,18 @@ export async function getTopicsWithCount(): Promise<TopicWithCount[]> {
     }
   }
 
-  // Construir lista de temas con conteo
-  const topics: TopicWithCount[] = materias
+  return materias
     .map(m => ({
       id: m.id,
       nombre: m.nombre,
       count: materiaCounts.get(m.id) ?? 0,
     }))
-    .filter(t => t.count > 0) // Solo temas con preguntas
+    .filter(t => t.count > 0)
     .sort((a, b) => b.count - a.count)
-
-  console.log('[PracticaPage] Temas encontrados:', topics.length)
-  topics.forEach(t => console.log(`  - ${t.nombre}: ${t.count} preguntas`))
-
-  return topics
 }
 
-// Fallback: usar classifyQuestion si la tabla materias no existe
 async function getTopicsWithCountFallback(): Promise<TopicWithCount[]> {
   const rows = await fetchAllPreguntas()
-  console.log('[PracticaPage] Fallback - Total preguntas cargadas:', rows.length)
-
   const topicCounts = new Map<string, number>()
 
   for (const row of rows) {
@@ -654,14 +714,9 @@ async function getTopicsWithCountFallback(): Promise<TopicWithCount[]> {
     topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1)
   }
 
-  const topics: TopicWithCount[] = Array.from(topicCounts.entries())
+  return Array.from(topicCounts.entries())
     .map(([nombre, count], id) => ({ id, nombre, count }))
     .sort((a, b) => b.count - a.count)
-
-  console.log('[PracticaPage] Fallback - Temas encontrados:', topics.length)
-  topics.forEach(t => console.log(`  - ${t.nombre}: ${t.count} preguntas`))
-
-  return topics
 }
 
 // ── Admin Panel helpers ──
@@ -681,6 +736,25 @@ export interface AdminStats {
 
 export async function getAdminStats(): Promise<AdminStats | null> {
   try {
+    const { data: stats, error: statsError } = await supabase.rpc('get_admin_stats')
+    if (!statsError && stats) {
+      const row = Array.isArray(stats) ? stats[0] : stats
+      if (row && typeof row === 'object') {
+        return {
+          total_users: Number(row.total_users) || 0,
+          active_users: Number(row.active_users) || 0,
+          pending_users: Number(row.pending_users) || 0,
+          locked_users: Number(row.locked_users) || 0,
+          total_questions: Number(row.total_questions) || 0,
+          total_noticias: Number(row.total_noticias) || 0,
+          published_noticias: Number(row.published_noticias) || 0,
+          total_files: Number(row.total_files) || 0,
+          total_logins: Number(row.total_logins) || 0,
+          recent_activity: Number(row.recent_activity) || 0,
+        }
+      }
+    }
+
     const { data: profiles, error: profilesError } = await supabase
       .from('profiles')
       .select('status, last_login')
@@ -694,7 +768,7 @@ export async function getAdminStats(): Promise<AdminStats | null> {
     const active_users = profiles?.filter(p => p.status === 'approved').length ?? 0
     const pending_users = profiles?.filter(p => p.status === 'pending').length ?? 0
     const locked_users = profiles?.filter(p => p.status === 'locked' || p.status === 'suspended').length ?? 0
-    const total_logins = profiles?.filter(p => p.last_login != null).length ?? 0
+    const total_logins = profiles?.filter(p => p.last_login !== null && p.last_login !== undefined).length ?? 0
 
     const [questionsResult, noticiasResult, filesResult, activityResult] = await Promise.all([
       supabase.from('preguntas').select('*', { count: 'exact', head: true }),
@@ -707,7 +781,7 @@ export async function getAdminStats(): Promise<AdminStats | null> {
     const total_questions = questionsResult.count ?? 0
     const all_noticias = noticiasResult.data ?? []
     const total_noticias = all_noticias.length
-    const published_noticias = all_noticias.filter(n => n.status === 'published' || (n.status === undefined && n.is_published)).length
+    const published_noticias = all_noticias.filter(n => isPublishedNews(n as NewsPublicationRow)).length
     const total_files = filesResult.count ?? 0
     const recent_activity = activityResult.count ?? 0
 
@@ -944,13 +1018,20 @@ export async function getNoticias(): Promise<Noticia[]> {
 }
 
 export async function getPublishedNoticias(): Promise<Noticia[]> {
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc('get_published_noticias_fase2')
+    if (!rpcError && Array.isArray(rpcData)) return rpcData as Noticia[]
+  } catch {
+    return []
+  }
+
   const { data, error } = await supabase
     .from('noticias')
     .select('*')
-    .eq('status', 'published')
+    .or('status.eq.published,is_published.eq.true')
     .order('published_at', { ascending: false })
   if (error) return []
-  return data as Noticia[]
+  return (data as Noticia[]).filter(n => isPublishedNews(n as NewsPublicationRow))
 }
 
 export async function getNoticiasAdmin(params?: {
@@ -1006,7 +1087,7 @@ export async function createNoticia(noticia: NewsCreatePayload) {
 export async function updateNoticia(id: string, updates: NewsUpdatePayload) {
   const { error } = await supabase
     .from('noticias')
-    .update(updates)
+    .update(normalizeNewsUpdate(updates as Record<string, unknown>))
     .eq('id', id)
   if (error) throw error
 }
@@ -1036,17 +1117,18 @@ export async function getSavedNoticiaIds(userId: string): Promise<string[]> {
     .from('noticias_guardadas')
     .select('noticia_id')
     .eq('user_id', userId)
-  if (error) return []
+  if (error) throw error
   return (data ?? []).map((r: { noticia_id: string }) => r.noticia_id)
 }
 
 export async function toggleSaveNoticia(userId: string, noticiaId: string): Promise<boolean> {
-  const { data: existing } = await supabase
+  const { data: existing, error: lookupError } = await supabase
     .from('noticias_guardadas')
     .select('id')
     .eq('user_id', userId)
     .eq('noticia_id', noticiaId)
     .maybeSingle()
+  if (lookupError) throw lookupError
   if (existing) {
     const { error } = await supabase
       .from('noticias_guardadas')
@@ -1261,15 +1343,24 @@ export async function createUserSession(params: {
 }
 
 export async function endUserSession(sessionId: string) {
+  try {
+    const { data: closed, error } = await supabase.rpc('close_user_session_fase2', {
+      p_session_id: sessionId,
+    })
+    if (!error && closed === true) return
+  } catch {
+    return
+  }
+
   const { data: existing } = await supabase
     .from('user_sessions')
     .select('login_at')
     .eq('id', sessionId)
-    .single()
+    .maybeSingle()
 
   if (!existing) return
 
-  const duration = Math.floor((Date.now() - new Date(existing.login_at).getTime()) / 1000)
+  const duration = sessionDurationSeconds(existing.login_at)
 
   await supabase.from('user_sessions').update({
     logout_at: new Date().toISOString(),
@@ -1359,13 +1450,13 @@ export interface Permuta {
 
 export async function getPermutasDisponibles(): Promise<Permuta[]> {
   const { data, error } = await supabase.rpc('get_permutas_disponibles')
-  if (error) return []
+  if (error) throw error
   return (data || []) as Permuta[]
 }
 
 export async function getMyPermutas(): Promise<Permuta[]> {
   const { data, error } = await supabase.rpc('get_my_permutas')
-  if (error) return []
+  if (error) throw error
   return (data || []) as Permuta[]
 }
 
@@ -1378,12 +1469,13 @@ export async function createPermuta(permuta: {
   if (!user) throw new Error('Usuario no autenticado')
 
   // Verificar si ya tiene una permuta DISPONIBLE
-  const { data: existing } = await supabase
+  const { data: existing, error: lookupError } = await supabase
     .from('permutantes')
     .select('id')
     .eq('user_id', user.id)
     .eq('estado', 'DISPONIBLE')
     .maybeSingle()
+  if (lookupError) throw lookupError
 
   if (existing) {
     throw new Error('Ya tienes una permuta activa. Edita la existente o bórrala primero.')

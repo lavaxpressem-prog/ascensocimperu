@@ -26,7 +26,14 @@
     min-height: 100%;
     min-height: 100dvh;
     @apply bg-background text-foreground;
-    font-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    font-family:
+      var(--font-sans),
+      'Inter',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      'Roboto',
+      sans-serif;
   }
 }
 
@@ -104,18 +111,23 @@
 /* ── Mobile responsive utilities ──────────────────────────────────────── */
 @media (max-width: 639px) {
   /* Prevent horizontal scroll on mobile */
-  html, body {
+  html,
+  body {
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
   /* Ensure touch targets are at least 44px */
-  button, a, input[type="checkbox"], select {
+  button,
+  a,
+  input[type='checkbox'],
+  select {
     touch-action: manipulation;
   }
 
   /* Better tap feedback on mobile */
-  button:active, a:active {
+  button:active,
+  a:active {
     opacity: 0.85;
   }
 }

@@ -146,19 +146,20 @@ DESPUÉS:
 
 VARIABLES DE ENTORNO PARA VERCEL
 
-PÚBLICAS (VITE_* - seguro compartir):
-  VITE_SUPABASE_URL
-  VITE_SUPABASE_ANON_KEY
-  VITE_BLINK_PROJECT_ID
-  VITE_BLINK_PUBLISHABLE_KEY
-  VITE_GOOGLE_AI_API_KEY
-  VITE_RECAPTCHA_SITE_KEY
-  VITE_API_URL
+PÚBLICAS (VITE_* - seguro compartir; frontend):
+  VITE_SUPABASE_URL       Obligatoria. URL del proyecto Supabase.
+  VITE_SUPABASE_ANON_KEY  Obligatoria. Clave pública anon de Supabase.
 
-PRIVADAS (No compartir):
-  JWT_SECRET (Backend only)
-  EMAIL_USER (Backend only)
-  EMAIL_PASS (Backend only)
+PRIVADAS (backend / Vercel; no compartir):
+  SUPABASE_SERVICE_ROLE_KEY        Obligatoria para RPCs admin y endpoints /api/*.
+  GOOGLE_SERVICE_ACCOUNT_EMAIL     Obligatoria para noticias con PDF.
+  GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY  Obligatoria para noticias con PDF.
+  GOOGLE_DRIVE_NEWS_FOLDER_ID      Obligatoria para noticias con PDF.
+  MAX_NEWS_PDF_SIZE_MB             Opcional; tamaño máximo de PDF (default 20).
+
+OPCIONALES BACKEND (fallback):
+  SUPABASE_URL       Opcional si VITE_SUPABASE_URL está disponible en runtime.
+  SUPABASE_ANON_KEY  Opcional si VITE_SUPABASE_ANON_KEY está disponible en runtime.
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -232,9 +233,9 @@ NOTAS IMPORTANTES
 
 ⚠️ SEGURIDAD:
   - VITE_* variables son públicas (están en el navegador)
-  - Nunca compartas JWT_SECRET o EMAIL_PASS
+  - Nunca compartas SUPABASE_SERVICE_ROLE_KEY ni claves de Google
   - .env.local NO debe estar en Git
-  - Verifica que .gitignore incluya .env.local
+  - Verifica que .gitignore incluya .env.* (cubre .env.local)
 
 ⚠️ SUPABASE REDIRECT URLs:
   - Sin esto, el email de confirmación no funciona

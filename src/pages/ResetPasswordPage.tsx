@@ -8,7 +8,7 @@ import {
   PageBody,
   Card,
   Button,
-  toast
+  toast,
 } from '@blinkdotnew/ui'
 import { supabase, updatePassword } from '../lib/supabase'
 
@@ -33,17 +33,18 @@ export function ResetPasswordPage() {
         const code = urlParams.get('code')
 
         if (code) {
-          const { error: exchangeError } =
-            await supabase.auth.exchangeCodeForSession(code)
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
 
           if (exchangeError) {
-            console.warn(
-              '[ResetPassword] exchangeCodeForSession error:',
-              exchangeError.message
-            )
-          } else {
-            window.history.replaceState({}, '', window.location.pathname)
+            console.warn('[ResetPassword] exchangeCodeForSession error:', exchangeError.message)
+            if (mounted) {
+              setError('El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.')
+              setTokenValid(false)
+            }
+            return
           }
+
+          window.history.replaceState({}, '', window.location.pathname)
         }
 
         const {
@@ -56,17 +57,13 @@ export function ResetPasswordPage() {
           setTokenValid(true)
           setError(null)
         } else {
-          setError(
-            'El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.'
-          )
+          setError('El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.')
           setTokenValid(false)
         }
       } catch (err) {
         console.error('[ResetPassword] Unexpected error:', err)
         if (mounted) {
-          setError(
-            'El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.'
-          )
+          setError('El enlace de recuperación no es válido o ha expirado. Solicita uno nuevo.')
           setTokenValid(false)
         }
       } finally {
@@ -142,9 +139,7 @@ export function ResetPasswordPage() {
           <Card className="max-w-md mx-auto">
             <div className="text-center">
               <p className="text-red-600 mb-4">{error}</p>
-              <Button onClick={() => navigate({ to: '/' })}>
-                Volver al login
-              </Button>
+              <Button onClick={() => navigate({ to: '/' })}>Volver al login</Button>
             </div>
           </Card>
         </PageBody>
@@ -168,9 +163,7 @@ export function ResetPasswordPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Nueva Contraseña
-              </label>
+              <label className="block text-sm font-medium mb-2">Nueva Contraseña</label>
               <div className="relative">
                 <input
                   type={showNewPassword ? 'text' : 'password'}
@@ -187,18 +180,42 @@ export function ResetPasswordPage() {
                   tabIndex={-1}
                 >
                   {showNewPassword ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
                   ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
                   )}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Confirmar Contraseña
-              </label>
+              <label className="block text-sm font-medium mb-2">Confirmar Contraseña</label>
               <div className="relative">
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
@@ -215,19 +232,41 @@ export function ResetPasswordPage() {
                   tabIndex={-1}
                 >
                   {showConfirmPassword ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
                   ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
                   )}
                 </button>
               </div>
             </div>
 
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full"
-            >
+            <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? 'Restableciendo...' : 'Restablecer Contraseña'}
             </Button>
           </form>

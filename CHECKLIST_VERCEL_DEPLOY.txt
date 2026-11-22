@@ -16,14 +16,9 @@
 
 🔐 VARIABLES DE ENTORNO
 
-[✅] .env.local contiene:
+[✅] .env.local contiene solo los nombres:
    [✅] VITE_SUPABASE_URL
    [✅] VITE_SUPABASE_ANON_KEY
-   [✅] VITE_BLINK_PROJECT_ID
-   [✅] VITE_BLINK_PUBLISHABLE_KEY
-   [✅] VITE_GOOGLE_AI_API_KEY
-   [✅] VITE_RECAPTCHA_SITE_KEY
-   [✅] VITE_API_URL (opcional en desarrollo)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -57,13 +52,14 @@ ANTES DE HACER DEPLOY:
 [  ] GitHub conectado a Vercel
 [  ] Proyecto creado en Vercel
 [  ] Environment Variables agregadas:
-   [  ] VITE_SUPABASE_URL
-   [  ] VITE_SUPABASE_ANON_KEY
-   [  ] VITE_BLINK_PROJECT_ID
-   [  ] VITE_BLINK_PUBLISHABLE_KEY
-   [  ] VITE_GOOGLE_AI_API_KEY
-   [  ] VITE_RECAPTCHA_SITE_KEY
-   [  ] (Otros VITE_* según necesites)
+   [  ] VITE_SUPABASE_URL (frontend, obligatoria)
+   [  ] VITE_SUPABASE_ANON_KEY (frontend, obligatoria)
+   [  ] SUPABASE_SERVICE_ROLE_KEY (backend, obligatoria para APIs admin/noticias)
+   [  ] GOOGLE_SERVICE_ACCOUNT_EMAIL (backend, obligatoria para PDFs)
+   [  ] GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY (backend, obligatoria para PDFs)
+   [  ] GOOGLE_DRIVE_NEWS_FOLDER_ID (backend, obligatoria para PDFs)
+   [  ] MAX_NEWS_PDF_SIZE_MB (backend, opcional; default 20)
+   [  ] SUPABASE_URL / SUPABASE_ANON_KEY (backend, opcionales; fallback a VITE_*)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -115,11 +111,11 @@ Cuando completes todos los checks arriba:
 🚨 CHECKLIST DE SEGURIDAD
 
 [✅] VITE_SUPABASE_ANON_KEY es pública (CORRECTO - está en el cliente)
-[✅] No hay JWT_SECRET en variables públicas
-[✅] .env.local NO está en .gitignore... espera, SÍ debe estar
+[✅] No exponer SUPABASE_SERVICE_ROLE_KEY ni claves de Google en variables públicas
+[✅] .env.local SÍ está excluida por .gitignore
 
 IMPORTANTE:
-[  ] Verifica que .gitignore contenga ".env.local"
+[  ] Verifica que .gitignore contenga ".env.*" (cubre ".env.local")
 [  ] Si lo pusheaste a GitHub por error:
      1. git rm --cached .env.local
      2. Agregar .env.local a .gitignore

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { X, FileText } from 'lucide-react'
 
 interface PdfViewerModalProps {
@@ -27,7 +27,7 @@ export function PdfViewerModal({ pdfUrl, title, onClose }: PdfViewerModalProps) 
     >
       <div
         className="relative bg-[#12161F] border border-gray-700/30 rounded-xl w-full h-full max-w-[95vw] max-h-[95vh] sm:max-w-[90vw] sm:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl shadow-black/50"
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-gray-700/30 shrink-0">
@@ -36,7 +36,9 @@ export function PdfViewerModal({ pdfUrl, title, onClose }: PdfViewerModalProps) 
               <FileText size={18} className="text-yellow-500" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-semibold text-white text-sm sm:text-base leading-snug line-clamp-1">{title}</h3>
+              <h3 className="font-semibold text-white text-sm sm:text-base leading-snug line-clamp-1">
+                {title}
+              </h3>
               <p className="text-[11px] sm:text-xs text-gray-500">Visor de documento PDF</p>
             </div>
           </div>

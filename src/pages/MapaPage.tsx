@@ -1,5 +1,12 @@
-import React from 'react'
-import { Page, PageHeader, PageTitle, PageDescription, PageBody, Card, CardContent } from '@blinkdotnew/ui'
+import {
+  Page,
+  PageHeader,
+  PageTitle,
+  PageDescription,
+  PageBody,
+  Card,
+  CardContent,
+} from '@blinkdotnew/ui'
 import { MapPin } from 'lucide-react'
 
 export function MapaPage() {
@@ -36,12 +43,8 @@ export function MapaPage() {
                 <div className="flex items-start gap-3">
                   <MapPin size={20} className="text-primary mt-1 flex-shrink-0" />
                   <div className="text-sm space-y-1">
-                    <p className="font-mono text-primary font-bold text-xs">
-                      {mapId}
-                    </p>
-                    <p className="text-muted-foreground">
-                      Mapa Jurisdiccional Policial
-                    </p>
+                    <p className="font-mono text-primary font-bold text-xs">{mapId}</p>
+                    <p className="text-muted-foreground">Mapa Jurisdiccional Policial</p>
                   </div>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Page, PageHeader, PageTitle, PageDescription, PageBody, Card, Button, toast } from '@blinkdotnew/ui'
 import { Newspaper, Plus, Trash2, Edit, Eye, EyeOff, Upload, Loader2, Archive, ArchiveRestore, Search, FileText, ExternalLink, Download, X, ChevronLeft, ChevronRight, Globe, Lock } from 'lucide-react'
 import { supabase, getNoticiasAdmin, logAdminAction, type Noticia } from '../../lib/supabase'
@@ -57,12 +57,12 @@ export function AdminNewsPage() {
   const [form, setForm] = useState<FormData>(defaultForm)
   const [pdfFile, setPdfFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState(0)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<NewsStatus>('all')
   const [categoryFilter, setCategoryFilter] = useState<NewsCategory>('all')
   const [page, setPage] = useState(0)
   const [previewNews, setPreviewNews] = useState<Noticia | null>(null)
+  const [pendingAction, setPendingAction] = useState<string | null>(null)
   const PAGE_SIZE = 12
 
   const fetchNoticias = useCallback(async () => {
@@ -85,7 +85,7 @@ export function AdminNewsPage() {
     }
   }, [page, statusFilter, categoryFilter, search])
 
-  useEffect(() => { fetchNoticias() }, [fetchNoticias])
+  useEffect(() => { void fetchNoticias() }, [fetchNoticias])
 
   useEffect(() => { setPage(0) }, [search, statusFilter, categoryFilter])
 
@@ -100,7 +100,6 @@ export function AdminNewsPage() {
     if (!form.summary.trim()) { toast.error('El resumen es requerido'); return }
 
     setUploading(true)
-    setUploadProgress(0)
 
     try {
       if (editId) {
@@ -114,6 +113,7 @@ export function AdminNewsPage() {
           summary: form.summary,
           content: form.descripcion,
           category: form.categoria,
+          author: form.autor,
           is_pdf_public: form.is_pdf_public,
           status: form.status,
         }
@@ -128,7 +128,12 @@ export function AdminNewsPage() {
         if (!res.ok) throw new Error(data.error)
 
         if (pdfFile) {
-          await handleUploadPdf(editId)
+          try {
+            await handleUploadPdf(editId)
+          } catch (err: unknown) {
+            const pdfMessage = err instanceof Error ? err.message : 'Error desconocido'
+            throw new Error(`Noticia actualizada, pero el PDF no se pudo reemplazar: ${pdfMessage}`)
+          }
         }
 
         await logAdminAction('update_noticia', 'noticia', editId)
@@ -148,7 +153,6 @@ export function AdminNewsPage() {
       toast.error(message)
     } finally {
       setUploading(false)
-      setUploadProgress(0)
     }
   }
 
@@ -157,33 +161,27 @@ export function AdminNewsPage() {
     const token = sessionData.session?.access_token
     if (!token) throw new Error('No hay sesión')
 
+    if (!pdfFile) throw new Error('Selecciona un PDF')
+
     const formData = new FormData()
-    formData.append('pdf', pdfFile!)
+    formData.append('pdf', pdfFile)
     formData.append('title', form.titulo)
     formData.append('summary', form.summary)
     formData.append('content', form.descripcion)
     formData.append('category', form.categoria)
+    formData.append('author', form.autor)
     formData.append('status', form.status)
     formData.append('is_pdf_public', String(form.is_pdf_public))
 
-    const fakeProgress = setInterval(() => {
-      setUploadProgress(prev => Math.min(prev + 10, 90))
-    }, 300)
-
-    try {
-      const res = await fetch('/api/news/upload-pdf', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      await logAdminAction('create_noticia', 'noticia', data.newsId)
-      toast.success('Noticia creada correctamente con PDF')
-    } finally {
-      clearInterval(fakeProgress)
-      setUploadProgress(100)
-    }
+    const res = await fetch('/api/news/upload-pdf', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: formData,
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error)
+    await logAdminAction('create_noticia', 'noticia', data.newsId)
+    toast.success('Noticia creada correctamente con PDF')
   }
 
   const createWithoutPdf = async () => {
@@ -199,6 +197,7 @@ export function AdminNewsPage() {
         summary: form.summary,
         content: form.descripcion,
         category: form.categoria,
+        author: form.autor,
         status: form.status,
         is_pdf_public: form.is_pdf_public,
       }),
@@ -213,7 +212,8 @@ export function AdminNewsPage() {
   const handleUploadPdf = async (newsId: string) => {
     const { data: sessionData } = await supabase.auth.getSession()
     const token = sessionData.session?.access_token
-    if (!token || !pdfFile) return
+    if (!token) throw new Error('No hay sesión')
+    if (!pdfFile) throw new Error('Selecciona un PDF')
 
     const formData = new FormData()
     formData.append('pdf', pdfFile)
@@ -231,17 +231,20 @@ export function AdminNewsPage() {
   }
 
   const handleAction = async (newsId: string, action: string) => {
+    if (pendingAction) return
+
     const labels: Record<string, string> = {
       publish: '¿Seguro que deseas publicar esta noticia?',
       unpublish: '¿Seguro que deseas despublicar esta noticia?',
-      archive: '¿Seguro que deseas archivar esta noticia?',
-      unarchive: '¿Seguro que deseas restaurar esta noticia?',
-      delete: '¿Seguro que deseas eliminar esta noticia? Esta acción no se puede deshacer.',
-      delete_pdf: '¿Seguro que deseas eliminar el PDF de esta noticia?',
+      archive: '¿Seguro que deseas archivar esta noticia? Conservará su PDF y dejará de estar visible públicamente.',
+      unarchive: '¿Seguro que deseas restaurar esta noticia como borrador?',
+      delete: '¿Seguro que deseas eliminar definitivamente esta noticia? Si su PDF no está compartido, también se borrará de Google Drive. Esta acción no se puede deshacer.',
+      delete_pdf: '¿Seguro que deseas eliminar el PDF de esta noticia? La noticia se conservará; el archivo se borrará de Google Drive solo si no está compartido.',
     }
 
     if (labels[action] && !confirm(labels[action])) return
 
+    setPendingAction(`${newsId}:${action}`)
     try {
       const { data: sessionData } = await supabase.auth.getSession()
       const token = sessionData.session?.access_token
@@ -258,10 +261,12 @@ export function AdminNewsPage() {
 
       await logAdminAction(`${action}_noticia`, 'noticia', newsId)
       toast.success(data.message || 'Acción completada')
-      fetchNoticias()
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error al realizar la acción'
       toast.error(message)
+    } finally {
+      await fetchNoticias()
+      setPendingAction(null)
     }
   }
 
@@ -445,7 +450,7 @@ export function AdminNewsPage() {
                         {uploading ? (
                           <>
                             <Loader2 size={16} className="animate-spin" />
-                            Subiendo PDF... {uploadProgress}%
+                            Subiendo PDF...
                           </>
                         ) : (
                           <>
@@ -489,15 +494,6 @@ export function AdminNewsPage() {
                       </p>
                     )}
                   </div>
-
-                  {uploading && (
-                    <div className="w-full bg-muted rounded-full h-2">
-                      <div
-                        className="bg-primary h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${uploadProgress}%` }}
-                      />
-                    </div>
-                  )}
 
                   <div className="flex gap-3">
                     <Button
@@ -568,53 +564,65 @@ export function AdminNewsPage() {
                         {n.status !== 'published' && (
                           <button
                             onClick={() => handleAction(n.id, 'publish')}
-                            className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600"
+                            disabled={pendingAction !== null}
+                            aria-busy={pendingAction === `${n.id}:publish`}
+                            className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 disabled:opacity-50"
                             title="Publicar"
                           >
-                            <Eye size={14} />
+                            {pendingAction === `${n.id}:publish` ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
                           </button>
                         )}
                         {n.status === 'published' && (
                           <button
                             onClick={() => handleAction(n.id, 'unpublish')}
-                            className="p-1.5 rounded hover:bg-yellow-100 dark:hover:bg-yellow-900/30 text-yellow-600"
+                            disabled={pendingAction !== null}
+                            aria-busy={pendingAction === `${n.id}:unpublish`}
+                            className="p-1.5 rounded hover:bg-yellow-100 dark:hover:bg-yellow-900/30 text-yellow-600 disabled:opacity-50"
                             title="Despublicar"
                           >
-                            <EyeOff size={14} />
+                            {pendingAction === `${n.id}:unpublish` ? <Loader2 size={14} className="animate-spin" /> : <EyeOff size={14} />}
                           </button>
                         )}
                         {n.status !== 'archived' ? (
                           <button
                             onClick={() => handleAction(n.id, 'archive')}
-                            className="p-1.5 rounded hover:bg-orange-100 dark:hover:bg-orange-900/30 text-orange-600"
+                            disabled={pendingAction !== null}
+                            aria-busy={pendingAction === `${n.id}:archive`}
+                            className="p-1.5 rounded hover:bg-orange-100 dark:hover:bg-orange-900/30 text-orange-600 disabled:opacity-50"
                             title="Archivar"
                           >
-                            <Archive size={14} />
+                            {pendingAction === `${n.id}:archive` ? <Loader2 size={14} className="animate-spin" /> : <Archive size={14} />}
                           </button>
                         ) : (
                           <button
                             onClick={() => handleAction(n.id, 'unarchive')}
-                            className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600"
+                            disabled={pendingAction !== null}
+                            aria-busy={pendingAction === `${n.id}:unarchive`}
+                            className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 disabled:opacity-50"
                             title="Restaurar"
                           >
-                            <ArchiveRestore size={14} />
+                            {pendingAction === `${n.id}:unarchive` ? <Loader2 size={14} className="animate-spin" /> : <ArchiveRestore size={14} />}
                           </button>
                         )}
                         {n.google_drive_file_id && (
                           <button
                             onClick={() => handleAction(n.id, 'delete_pdf')}
-                            className="p-1.5 rounded hover:bg-orange-100 dark:hover:bg-orange-900/30 text-orange-600"
+                            disabled={pendingAction !== null}
+                            aria-busy={pendingAction === `${n.id}:delete_pdf`}
+                            className="p-1.5 rounded hover:bg-orange-100 dark:hover:bg-orange-900/30 text-orange-600 disabled:opacity-50"
                             title="Eliminar PDF"
                           >
-                            <FileText size={14} />
+                            {pendingAction === `${n.id}:delete_pdf` ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
                           </button>
                         )}
                         <button
                           onClick={() => handleAction(n.id, 'delete')}
-                          className="p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600"
+                          disabled={pendingAction !== null}
+                          aria-busy={pendingAction === `${n.id}:delete`}
+                          className="p-1.5 rounded hover:bg-red-100 dark:hover:bg-red-900/30 text-red-600 disabled:opacity-50"
                           title="Eliminar"
                         >
-                          <Trash2 size={14} />
+                          {pendingAction === `${n.id}:delete` ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                         </button>
                       </div>
                     </Card>
@@ -666,7 +674,12 @@ export function AdminNewsPage() {
                     <div className="text-xs text-muted-foreground">
                       Fecha: {formatDate(previewNews.fecha_publicacion)} | Autor: {previewNews.autor || 'N/A'}
                     </div>
-                    {previewNews.google_drive_view_url && (
+                    {previewNews.google_drive_file_id && !previewNews.is_pdf_public && (
+                      <p className="rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-800">
+                        Este PDF está marcado como privado. Habilita el acceso público para mostrar los enlaces.
+                      </p>
+                    )}
+                    {previewNews.is_pdf_public && previewNews.google_drive_view_url && (
                       <div className="flex gap-2 pt-2">
                         <a
                           href={previewNews.google_drive_view_url}

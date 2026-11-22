@@ -1,12 +1,7 @@
-import React, { useState } from 'react'
-import {
-  Card,
-  CardContent,
-  Button,
-  Input,
-  toast
-} from '@blinkdotnew/ui'
-import { supabase } from '../lib/supabase'
+import React, { useEffect, useState } from 'react'
+import { Card, CardContent, Button, Input, toast } from '@blinkdotnew/ui'
+import { getSystemConfig, supabase } from '../lib/supabase'
+import { isFeatureEnabled } from '../lib/systemFlags'
 
 interface RegisterPageProps {
   onBackToLogin: () => void
@@ -23,10 +18,28 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordRepeat, setShowPasswordRepeat] = useState(false)
+  const [registrationEnabled, setRegistrationEnabled] = useState(true)
+
+  useEffect(() => {
+    const loadConfig = async () => {
+      try {
+        const config = await getSystemConfig()
+        setRegistrationEnabled(isFeatureEnabled(config, 'enable_registration'))
+      } catch {
+        setRegistrationEnabled(true)
+      }
+    }
+    void loadConfig()
+  }, [])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    
+
+    if (!registrationEnabled) {
+      toast.error('El registro de nuevas cuentas está deshabilitado')
+      return
+    }
+
     // Validaciones
     if (!email || !password || !passwordRepeat || !nombres || !apellidoPaterno || !cip) {
       toast.error('Por favor completa todos los campos obligatorios')
@@ -55,9 +68,9 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
             full_name: nombres,
             apellido_paterno: apellidoPaterno,
             apellido_materno: apellidoMaterno,
-            cip: cip
-          }
-        }
+            cip: cip,
+          },
+        },
       })
 
       if (error) {
@@ -75,8 +88,10 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
         return
       }
 
-      toast.success('Su cuenta fue creada correctamente y se encuentra pendiente de aprobación por el administrador.')
-      
+      toast.success(
+        'Su cuenta fue creada correctamente y se encuentra pendiente de aprobación por el administrador.',
+      )
+
       setEmail('')
       setPassword('')
       setPasswordRepeat('')
@@ -108,11 +123,14 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
       <div className="flex items-center justify-center min-h-[calc(100vh-100px)] px-4 py-8">
         <Card className="w-full max-w-lg shadow-lg">
           <CardContent className="pt-8 pb-8 px-8">
+            {!registrationEnabled && (
+              <p className="mb-4 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+                El registro de nuevas cuentas está deshabilitado temporalmente.
+              </p>
+            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-600 mb-2">
-                  Nombres
-                </label>
+                <label className="block text-sm font-medium text-gray-600 mb-2">Nombres</label>
                 <Input
                   type="text"
                   placeholder="Ingresa tus nombres"
@@ -176,9 +194,7 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-600 mb-2">
-                  Contraseña
-                </label>
+                <label className="block text-sm font-medium text-gray-600 mb-2">Contraseña</label>
                 <div className="relative">
                   <Input
                     type={showPassword ? 'text' : 'password'}
@@ -194,9 +210,35 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
                     tabIndex={-1}
                   >
                     {showPassword ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
                     ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
                     )}
                   </button>
                 </div>
@@ -221,23 +263,49 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
                     tabIndex={-1}
                   >
                     {showPasswordRepeat ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
                     ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
                     )}
                   </button>
                 </div>
               </div>
 
-              <Button 
+              <Button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || !registrationEnabled}
                 className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg transition"
               >
                 {isLoading ? 'Creando cuenta...' : 'Crear cuenta'}
               </Button>
 
-              <Button 
+              <Button
                 type="button"
                 onClick={() => window.open('https://wa.me/51900648150', '_blank')}
                 className="w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold py-2 rounded-lg transition"
@@ -245,7 +313,7 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
                 Enviar por WhatsApp
               </Button>
 
-              <Button 
+              <Button
                 type="button"
                 onClick={onBackToLogin}
                 className="w-full bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-semibold py-2 rounded-lg transition"
@@ -254,7 +322,7 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
               </Button>
 
               <div className="text-center pt-4">
-                <button 
+                <button
                   type="button"
                   onClick={onBackToLogin}
                   className="text-green-700 hover:text-green-800 font-medium text-sm"

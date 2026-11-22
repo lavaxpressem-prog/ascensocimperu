@@ -64,17 +64,26 @@ git push origin main
    - Haz click en "Environment Variables"
    - Agrega estas variables:
 
-```
-VITE_SUPABASE_URL = https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY = your-anon-key
-VITE_BLINK_PROJECT_ID = your-blink-project-id
-VITE_BLINK_PUBLISHABLE_KEY = your-blink-publishable-key
-VITE_GOOGLE_AI_API_KEY = your-google-ai-api-key
-VITE_RECAPTCHA_SITE_KEY = your-recaptcha-site-key
-VITE_API_URL = https://tu-dominio-produccion.com
-```
+Frontend (públicas):
 
-⚠️ **IMPORTANTE**: Las variables que empiezan con `VITE_` son públicas (seguras de compartir)
+| Variable | Obligatoriedad | Finalidad |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Obligatoria | URL del proyecto Supabase. |
+| `VITE_SUPABASE_ANON_KEY` | Obligatoria | Clave pública anon de Supabase. |
+
+Backend (secretas; configurar solo en Vercel):
+
+| Variable | Obligatoriedad | Finalidad |
+|---|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | Obligatoria | RPCs admin y endpoints `/api/*`. |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Obligatoria para PDFs | Cuenta de servicio de Google Drive. |
+| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Obligatoria para PDFs | Clave privada de la cuenta de servicio. |
+| `GOOGLE_DRIVE_NEWS_FOLDER_ID` | Obligatoria para PDFs | Carpeta destino de noticias. |
+| `MAX_NEWS_PDF_SIZE_MB` | Opcional | Tamaño máximo de PDF; default 20. |
+| `SUPABASE_URL` | Opcional | Fallback de URL; si falta se usa `VITE_SUPABASE_URL`. |
+| `SUPABASE_ANON_KEY` | Opcional | Fallback de clave anon; si falta se usa `VITE_SUPABASE_ANON_KEY`. |
+
+⚠️ **IMPORTANTE**: Las variables que empiezan con `VITE_` son públicas (seguras de compartir). El resto son secretas y no deben aparecer en el frontend.
 
 **2.6** Haz click en "Deploy"
 
@@ -243,7 +252,8 @@ Solución:
 ### Checklist
 
 - [x] VITE_SUPABASE_ANON_KEY es pública (está en el cliente)
-- [x] No exponer JWT_SECRET en variables públicas
+- [x] Variables backend secretas configuradas solo en Vercel
+- [x] No exponer SUPABASE_SERVICE_ROLE_KEY ni claves de Google en variables públicas
 - [x] CORS configurado en Supabase
 - [x] Email de confirmación habilitado
 - [x] HTTPS automático en Vercel ✅
