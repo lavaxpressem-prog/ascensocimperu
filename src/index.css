@@ -13,18 +13,29 @@
 
   html {
     height: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   #root {
     min-height: 100%;
     min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
   }
 
   body {
     min-height: 100%;
     min-height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     @apply bg-background text-foreground;
     font-family:
       var(--font-sans),
@@ -34,6 +45,26 @@
       'Segoe UI',
       'Roboto',
       sans-serif;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  img, video, canvas, svg, iframe {
+    max-width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: 16px !important;
+      min-height: 44px;
+    }
+    button,
+    [role='button'],
+    a.btn,
+    .btn {
+      min-height: 44px;
+    }
   }
 }
 
@@ -108,26 +139,61 @@
   --sidebar-ring: 142 76% 30%;
 }
 
-/* ── Mobile responsive utilities ──────────────────────────────────────── */
-@media (max-width: 639px) {
-  /* Prevent horizontal scroll on mobile */
+/* ── Mobile app-like utilities ───────────────────────────────────────── */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --mobile-nav-height: 64px;
+}
+
+.app-shell {
+  min-height: 100dvh;
+}
+
+@media (max-width: 767px) {
   html,
   body {
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Ensure touch targets are at least 44px */
   button,
   a,
-  input[type='checkbox'],
-  select {
+  [role='button'] {
     touch-action: manipulation;
   }
 
-  /* Better tap feedback on mobile */
   button:active,
   a:active {
-    opacity: 0.85;
+    opacity: 0.92;
+  }
+
+  /* DataTable/Data lists: prevent mobile overflow */
+  .overflow-x-auto,
+  table {
+    max-width: 100%;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  thead, tbody, tr {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+@layer utilities {
+  .safe-top { padding-top: var(--safe-top); }
+  .safe-bottom { padding-bottom: var(--safe-bottom); }
+  .touch-target { min-height: 44px; min-width: 44px; }
+  .mobile-page {
+    padding-left: max(1rem, var(--safe-left));
+    padding-right: max(1rem, var(--safe-right));
   }
 }

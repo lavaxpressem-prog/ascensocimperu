@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react'
+import { openExternalUrl } from '../lib/nativePlatform'
 
 export function Footer() {
   const whatsappNumber = '900648150'
@@ -7,11 +8,11 @@ export function Footer() {
   return (
     <>
       {/* Footer */}
-      <footer className="border-t bg-card mt-12">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+      <footer className="border-t bg-card mt-8 md:mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 pb-[calc(5.5rem+var(--safe-bottom))] md:pb-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
             <div className="text-center md:text-left">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 © 2026 AscensoCIM Perú. Todos los derechos reservados.
               </p>
             </div>
@@ -28,8 +29,15 @@ export function Footer() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 flex items-center gap-2 px-4 py-3 rounded-full bg-green-500 hover:bg-green-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-110 z-40"
+        onClick={(e) => {
+          if ((window as any).Capacitor?.isNativePlatform?.()) {
+            e.preventDefault()
+            void openExternalUrl(whatsappUrl)
+          }
+        }}
+        className="fixed right-4 md:right-6 bottom-[calc(1rem+var(--safe-bottom))] md:bottom-6 flex items-center justify-center gap-2 min-h-[52px] min-w-[52px] px-4 py-3 rounded-full bg-green-500 hover:bg-green-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-95 md:hover:scale-105 z-40"
         title="Contactar por WhatsApp sobre AscensoCIM Perú"
+        aria-label="Contactar por WhatsApp"
       >
         <MessageCircle size={22} />
         <span className="hidden sm:inline">+51 {whatsappNumber}</span>

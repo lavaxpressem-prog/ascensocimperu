@@ -602,7 +602,7 @@ export function AdminAuditPage() {
                     <p className="text-center text-muted-foreground py-12">No hay registros de actividad para los filtros seleccionados</p>
                   )}
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-between p-4 border-t border-border">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-t border-border">
                       <span className="text-sm text-muted-foreground">
                         Pagina {page + 1} de {totalPages}
                       </span>

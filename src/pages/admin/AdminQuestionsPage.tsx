@@ -397,7 +397,7 @@ export function AdminQuestionsPage() {
                   className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-background text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
-              <div className="overflow-x-auto -mx-6 px-6">
+              <div className="overflow-x-auto -mx-4 sm:-mx-6 px-4 sm:px-6">
                 <table className="w-full min-w-[600px]">
                   <thead>
                     <tr className="border-b border-border">
@@ -449,7 +449,7 @@ export function AdminQuestionsPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-4 border-t border-border">
                 <span className="text-sm text-muted-foreground">
                   Pagina {page + 1} de {pageCount}
                 </span>

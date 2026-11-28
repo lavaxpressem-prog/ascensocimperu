@@ -189,13 +189,13 @@ export function AdminSecurityPage() {
             </div>
 
             <Card className="p-6">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <h3 className="text-lg font-semibold">Registro de Actividad Reciente</h3>
                 <Button onClick={load} variant="ghost" size="sm" className="gap-1">
                   <RefreshCw size={14} /> Actualizar
                 </Button>
               </div>
-              <div className="overflow-x-auto -mx-6 px-6">
+              <div className="overflow-x-auto -mx-4 sm:-mx-6 px-4 sm:px-6">
                 <table className="w-full min-w-[500px]">
                   <thead>
                     <tr className="border-b border-border">

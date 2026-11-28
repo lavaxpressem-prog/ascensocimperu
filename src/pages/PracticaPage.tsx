@@ -621,7 +621,7 @@ export function PracticaPage() {
         )}
 
         {!loadingTopics && topics.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-8 sm:py-12">
             <BookOpen className="w-16 h-16 text-muted-foreground/50 mx-auto mb-4" />
             <p className="text-muted-foreground text-lg">No hay temas disponibles</p>
           </div>

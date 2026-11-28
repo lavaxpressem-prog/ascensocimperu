@@ -409,7 +409,7 @@ export function ExamPage() {
               <>
                 <Card className="text-center p-8 space-y-6">
                   <div className="space-y-2">
-                    <h3 className="text-3xl font-bold font-serif">Resultado del Examen</h3>
+                    <h3 className="text-2xl sm:text-3xl font-bold font-serif">Resultado del Examen</h3>
                     <p className="text-muted-foreground">Resumen de tu desempeño</p>
                   </div>
                   <div className="flex flex-col items-center gap-2 py-4">

@@ -154,7 +154,7 @@ export function ResetPasswordPage() {
         <PageDescription>Ingresa tu nueva contraseña</PageDescription>
       </PageHeader>
       <PageBody>
-        <Card className="max-w-md mx-auto p-6">
+        <Card className="max-w-md mx-auto p-4 sm:p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">

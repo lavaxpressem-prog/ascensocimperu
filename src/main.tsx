@@ -1,12 +1,15 @@
-import { StrictMode } from 'react'
+﻿import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from 'sonner'
 import { AuthProvider } from './lib/AuthProvider'
 import App from './App'
 import './index.css'
+import { initNativePlatform } from './lib/nativePlatform'
+
+void initNativePlatform()
 
 const rootElement = document.getElementById('root')
-if (!rootElement) throw new Error('No se encontró el elemento raíz')
+if (!rootElement) throw new Error('No se encontr�� el elemento ra��z')
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -14,7 +17,7 @@ createRoot(rootElement).render(
       <App />
     </AuthProvider>
     <Toaster
-      position="bottom-right"
+      position="top-center"
       toastOptions={{
         classNames: {
           toast:
@@ -37,3 +40,4 @@ createRoot(rootElement).render(
     />
   </StrictMode>,
 )
+

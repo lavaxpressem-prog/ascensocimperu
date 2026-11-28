@@ -15,6 +15,7 @@ import { useAuth } from './lib/AuthProvider'
 import { AdminRoute, ProtectedRoute } from './lib/guards'
 import { evaluateAccess } from './lib/accessPolicy'
 import { FloatingQuiz } from './components/FloatingQuiz'
+import { NetworkBanner } from './components/NetworkBanner'
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })))
 const ExamPage = lazy(() => import('./pages/ExamPage').then((m) => ({ default: m.ExamPage })))
@@ -120,6 +121,7 @@ function RootComponent() {
 
   return (
     <ProtectedRoute>
+      <NetworkBanner />
       {isAdminRoute ? (
         <AdminRoute>
           <AdminLayout>

@@ -658,7 +658,7 @@ export function AdminNewsPage() {
             {previewNews && (
               <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => setPreviewNews(null)}>
                 <div className="bg-background border border-border rounded-xl w-full max-w-2xl max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
-                  <div className="flex items-center justify-between p-4 border-b border-border">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-border">
                     <h3 className="font-semibold text-lg">{previewNews.titulo}</h3>
                     <button onClick={() => setPreviewNews(null)} className="p-1 rounded hover:bg-secondary"><X size={20} /></button>
                   </div>

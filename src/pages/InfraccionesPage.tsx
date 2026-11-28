@@ -185,7 +185,7 @@ export function InfraccionesPage() {
         </div>
       </PageHeader>
 
-      <PageBody className="space-y-6">
+      <PageBody className="space-y-5 sm:space-y-6">
         <Tabs defaultValue="transito">
           <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="transito">Reglamento de Tránsito</TabsTrigger>

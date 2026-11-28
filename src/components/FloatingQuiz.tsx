@@ -184,17 +184,18 @@ export function FloatingQuiz() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-2 sm:p-4"
       style={{ transition: 'opacity 0.3s', opacity: isClosing ? 0 : 1, minHeight: '100dvh' }}
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={handleClose} />
 
       <div
-        className="relative w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden"
         style={{
           background: 'linear-gradient(135deg, #FDF2F8 0%, #F0F4FF 30%, #ECFDF5 60%, #FFFBEB 100%)',
           animation: isClosing ? 'quizSlideOut 0.3s ease-in forwards' : 'quizSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
-          maxHeight: 'min(90vh, 90dvh)',
+          maxHeight: 'calc(100dvh - 0.5rem - var(--safe-top))',
+          marginBottom: 'var(--safe-bottom)',
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -265,18 +266,18 @@ function QuestionView({
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <div className="flex items-center justify-between px-5 pt-5 pb-3 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-400 to-blue-400 flex items-center justify-center shadow-md">
+      <div className="flex items-center justify-between px-4 sm:px-5 pt-4 sm:pt-5 pb-3 flex-shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-400 to-blue-400 flex items-center justify-center shadow-md shrink-0">
             <Brain size={18} className="text-white" />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider">Reto Rapido</p>
             <p className="text-xs text-gray-400">Pregunta {currentIdx + 1} de {total}</p>
           </div>
         </div>
-        <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/60 hover:bg-white/80 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors shadow-sm">
-          <X size={16} />
+        <button onClick={onClose} className="w-10 h-10 rounded-full bg-white/70 hover:bg-white flex items-center justify-center text-gray-500 hover:text-gray-700 transition-colors shadow-sm shrink-0" aria-label="Cerrar">
+          <X size={18} />
         </button>
       </div>
 
@@ -292,12 +293,12 @@ function QuestionView({
         </div>
       </div>
 
-      <div className="px-5 py-4 flex-1 min-h-0 overflow-y-auto">
+      <div className="px-4 sm:px-5 py-3 sm:py-4 flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div
           className="rounded-2xl p-4 mb-4 shadow-sm"
-          style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(10px)' }}
+          style={{ background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(10px)' }}
         >
-          <p className="text-sm font-semibold text-gray-800 leading-relaxed">{question.text}</p>
+          <p className="text-sm sm:text-[15px] font-semibold text-gray-800 leading-relaxed break-words">{question.text}</p>
         </div>
 
         <div className="space-y-2.5">
@@ -330,20 +331,19 @@ function QuestionView({
                 key={opt.id}
                 onClick={() => onSelect(idx)}
                 disabled={isAnswered}
-                className="w-full flex items-center gap-3 rounded-xl p-3 text-left transition-all duration-200"
+                className="w-full flex items-start gap-3 rounded-xl p-3 min-h-[52px] text-left transition-all duration-200 active:scale-[0.99]"
                 style={{
                   background: bgColor,
                   border: `2px solid ${borderColor}`,
                   color: textColor,
-                  opacity: isAnswered && !isCorrectOption && !isSelected ? 0.5 : 1,
-                  transform: isSelected && isAnswered ? 'scale(1.02)' : 'scale(1)',
+                  opacity: isAnswered && !isCorrectOption && !isSelected ? 0.55 : 1,
                   boxShadow: isSelected ? `0 4px 14px ${borderColor}40` : 'none',
                   cursor: isAnswered ? 'default' : 'pointer',
                   animation: isAnswered && isCorrectOption ? 'quizPop 0.3s ease' : undefined,
                 }}
               >
                 <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5"
                   style={{
                     background: isAnswered && isCorrectOption ? '#BBF7D0' : isAnswered && isSelected && !isCorrectOption ? '#FECACA' : 'rgba(255,255,255,0.7)',
                     color: isAnswered && isCorrectOption ? '#166534' : isAnswered && isSelected && !isCorrectOption ? '#991B1B' : color.text,
@@ -351,8 +351,8 @@ function QuestionView({
                 >
                   {LETTERS[idx]}
                 </span>
-                <span className="text-sm flex-1 leading-snug">{opt.text}</span>
-                {icon}
+                <span className="text-sm flex-1 leading-snug break-words">{opt.text}</span>
+                {icon && <span className="mt-0.5">{icon}</span>}
               </button>
             )
           })}
@@ -360,9 +360,9 @@ function QuestionView({
       </div>
 
       {isAnswered && (
-        <div className="px-5 pb-5 flex-shrink-0" style={{ animation: 'quizPop 0.3s ease' }}>
+        <div className="px-4 sm:px-5 pb-[calc(1rem+var(--safe-bottom))] sm:pb-5 pt-2 flex-shrink-0 bg-gradient-to-t from-white/40 to-transparent" style={{ animation: 'quizPop 0.3s ease' }}>
           <div
-            className="rounded-xl p-3 mb-4 flex items-center gap-3"
+            className="rounded-xl p-3 mb-3 flex items-start gap-3"
             style={{
               background: isCorrect ? '#DCFCE7' : '#FEE2E2',
               border: `1px solid ${isCorrect ? '#86EFAC' : '#FCA5A5'}`,
@@ -370,13 +370,13 @@ function QuestionView({
           >
             {isCorrect ? (
               <>
-                <Sparkles size={18} className="text-green-500 flex-shrink-0" />
+                <Sparkles size={18} className="text-green-500 flex-shrink-0 mt-0.5" />
                 <span className="text-sm font-semibold text-green-700">¡Correcto! Muy bien</span>
               </>
             ) : (
               <>
-                <XCircle size={18} className="text-red-400 flex-shrink-0" />
-                <span className="text-sm font-semibold text-red-700">
+                <XCircle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
+                <span className="text-sm font-semibold text-red-700 break-words">
                   Incorrecto. La respuesta correcta es: {LETTERS[question.indiceCorrecto]}. {question.respuestaCorrecta}
                 </span>
               </>
@@ -384,7 +384,7 @@ function QuestionView({
           </div>
           <button
             onClick={onNext}
-            className="w-full py-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full min-h-[48px] py-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:shadow-xl active:scale-[0.99]"
             style={{ background: 'linear-gradient(135deg, #A78BFA, #60A5FA)' }}
           >
             {currentIdx < total - 1 ? 'Siguiente' : 'Ver Resultados ✨'}
@@ -400,7 +400,7 @@ function SummaryView({ score, total, onClose, onRestart, isRestarting }: { score
   const isGood = score >= total / 2
 
   return (
-    <div className="px-6 py-8 text-center flex-1 min-h-0 overflow-y-auto">
+    <div className="px-5 sm:px-6 py-6 sm:py-8 text-center flex-1 min-h-0 overflow-y-auto overscroll-contain pb-[calc(1.5rem+var(--safe-bottom))]">
       <div
         className="w-20 h-20 rounded-full mx-auto mb-5 flex items-center justify-center shadow-lg"
         style={{
@@ -444,10 +444,10 @@ function SummaryView({ score, total, onClose, onRestart, isRestarting }: { score
         </span>
       </div>
 
-      <div className="flex gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={onRestart}
-          className="flex-1 py-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
+          className="flex-1 min-h-[48px] py-3 rounded-xl text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:shadow-xl active:scale-[0.99]"
           style={{ background: 'linear-gradient(135deg, #A78BFA, #60A5FA)' }}
           disabled={isRestarting}
           aria-busy={isRestarting}
@@ -456,7 +456,7 @@ function SummaryView({ score, total, onClose, onRestart, isRestarting }: { score
         </button>
         <button
           onClick={onClose}
-          className="flex-1 py-3 rounded-xl text-sm font-semibold bg-white/70 text-gray-600 shadow-md border border-gray-200/50 transition-all duration-200 hover:bg-white hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+          className="flex-1 min-h-[48px] py-3 rounded-xl text-sm font-semibold bg-white/80 text-gray-600 shadow-md border border-gray-200/50 transition-all duration-200 hover:bg-white active:scale-[0.99]"
         >
           Cerrar
         </button>

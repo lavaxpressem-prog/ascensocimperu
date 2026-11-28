@@ -260,7 +260,7 @@ export function AdminPermutasPage() {
             </div>
 
             {/* Filters & Search */}
-            <Card className="p-4 md:p-6">
+            <Card className="p-4 sm:p-6">
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
@@ -308,7 +308,7 @@ export function AdminPermutasPage() {
 
             {/* Create Form */}
             {showCreateForm && (
-              <Card className="p-4 md:p-6">
+              <Card className="p-4 sm:p-6">
                 <h3 className="font-semibold mb-4">Crear Permuta para Usuario</h3>
                 <form onSubmit={handleCreate} className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -457,7 +457,7 @@ export function AdminPermutasPage() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-border">
                   <p className="text-sm text-muted-foreground">
                     Pagina {page + 1} de {totalPages} ({total} registros)
                   </p>
@@ -488,7 +488,7 @@ export function AdminPermutasPage() {
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div className="fixed inset-0 bg-black/50" onClick={() => setSelectedPermuta(null)} />
                 <div className="relative bg-card rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-                  <div className="flex items-center justify-between p-4 border-b border-border">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-border">
                     <h3 className="font-semibold text-foreground">Detalle de Permuta</h3>
                     <button
                       onClick={() => setSelectedPermuta(null)}

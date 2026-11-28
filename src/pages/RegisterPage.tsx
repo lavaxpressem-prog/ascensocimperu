@@ -114,7 +114,7 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="flex justify-between items-center px-8 py-6 bg-white border-b">
+      <div className="flex justify-between items-center px-4 sm:px-8 py-4 sm:py-6 bg-white border-b gap-3">
         <h1 className="text-2xl font-bold text-gray-900">CREAR CUENTA</h1>
         <p className="text-sm text-gray-500">Completa tu información personal</p>
       </div>
@@ -122,7 +122,7 @@ export function RegisterPage({ onBackToLogin }: RegisterPageProps) {
       {/* Main Content */}
       <div className="flex items-center justify-center min-h-[calc(100vh-100px)] px-4 py-8">
         <Card className="w-full max-w-lg shadow-lg">
-          <CardContent className="pt-8 pb-8 px-8">
+          <CardContent className="pt-6 sm:pt-8 pb-6 sm:pb-8 px-4 sm:px-8">
             {!registrationEnabled && (
               <p className="mb-4 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
                 El registro de nuevas cuentas está deshabilitado temporalmente.

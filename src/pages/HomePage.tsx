@@ -108,7 +108,7 @@ export function HomePage() {
     <Page>
       <PageHeader>
         <div className="flex flex-col gap-1">
-          <PageTitle className="font-serif text-3xl">Bienvenido, {userName}</PageTitle>
+          <PageTitle className="font-serif text-2xl sm:text-3xl">Bienvenido, {userName}</PageTitle>
           <PageDescription>Panel de control y estadísticas de aprendizaje</PageDescription>
         </div>
         <Button variant="outline" onClick={() => void refresh()} disabled={loading}>

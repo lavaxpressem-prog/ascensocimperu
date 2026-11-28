@@ -345,7 +345,7 @@ export function TemariosPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
-              <h1 className="text-3xl font-bold text-white">Noticias</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white">Noticias</h1>
               <p className="text-gray-400 mt-1">Centro de Actualizaciones Normativas PNP</p>
             </div>
             <div className="flex items-center gap-4">
@@ -364,7 +364,7 @@ export function TemariosPage() {
                 <span className="inline-block bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
                   Última Actualización
                 </span>
-                <h2 className="text-3xl font-extrabold text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                   Modificación de la Ley de la<br />Policía Nacional del Perú
                 </h2>
                 <p className="text-white/80 text-sm leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">

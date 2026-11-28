@@ -109,7 +109,7 @@ export function DirectorioPage() {
         </div>
       </PageHeader>
 
-      <PageBody className="space-y-6">
+      <PageBody className="space-y-5 sm:space-y-6">
         {loadError && (
           <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
             <p>{loadError}</p>

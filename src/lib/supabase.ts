@@ -76,9 +76,9 @@ export async function signOut() {
 }
 
 export async function sendPasswordReset(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
-  })
+  const isNative = typeof window !== 'undefined' && !!(window as any).Capacitor?.isNativePlatform?.()
+  const redirectTo = isNative ? 'https://ascensocimperu.com/reset-password' : `${window.location.origin}/reset-password`
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
   if (error) throw error
 }
 

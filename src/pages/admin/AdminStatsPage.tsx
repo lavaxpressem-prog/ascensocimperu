@@ -141,7 +141,7 @@ export function AdminStatsPage() {
               {metrics.map((m) => {
                 const Icon = m.icon
                 return (
-                  <Card key={m.label} className="p-4 md:p-6">
+                  <Card key={m.label} className="p-4 sm:p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className={`p-2 rounded-lg ${m.bg}`}>
                         <Icon size={18} className={m.color} />

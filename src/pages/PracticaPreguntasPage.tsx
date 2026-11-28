@@ -165,7 +165,7 @@ export function PracticaPreguntasPage() {
           <PageTitle className="font-serif">Práctica de Preguntas</PageTitle>
           <PageDescription>Practica con retroalimentación inmediata</PageDescription>
         </PageHeader>
-        <PageBody className="flex flex-col items-center justify-center py-12">
+        <PageBody className="flex flex-col items-center justify-center py-8 sm:py-12 px-1">
           <Card className="max-w-md w-full text-center p-8 space-y-6">
             <p className="text-muted-foreground">
               {loading ? 'Cargando preguntas...' : 'No hay preguntas disponibles'}
@@ -183,7 +183,7 @@ export function PracticaPreguntasPage() {
           <PageTitle className="font-serif">Práctica de Preguntas</PageTitle>
           <PageDescription>Practica con retroalimentación inmediata</PageDescription>
         </PageHeader>
-        <PageBody className="flex flex-col items-center justify-center py-12">
+        <PageBody className="flex flex-col items-center justify-center py-8 sm:py-12 px-1">
           <Card className="max-w-md w-full text-center p-8 space-y-6">
             <div className="h-20 w-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
               <ClipboardCheck size={40} />
@@ -235,7 +235,7 @@ export function PracticaPreguntasPage() {
           <div className="space-y-6">
             <Card className="text-center p-8 space-y-6">
               <div className="space-y-2">
-                <h3 className="text-3xl font-bold font-serif">Resultados de la Práctica</h3>
+                <h3 className="text-2xl sm:text-3xl font-bold font-serif">Resultados de la Práctica</h3>
                 <p className="text-muted-foreground">Resumen de tu desempeño</p>
               </div>
               <div className="grid grid-cols-3 gap-4">

@@ -1,0 +1,1346 @@
+[
+  {
+    "resolution": "320x568",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__inicio.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__login.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__registro.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__dashboard.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__examenes.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__practicas.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__practica-preguntas.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__temarios.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__audio.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__permutantes.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__directorio.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__mapa.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__papeletas-atu.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__ayuda.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-usuarios.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-preguntas.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-estadisticas.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-seguridad.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-auditoria.png"
+  },
+  {
+    "resolution": "320x568",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-pequeno\\320x568__admin-configuracion.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__inicio.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__login.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__registro.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__dashboard.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__examenes.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__practicas.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__practica-preguntas.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__temarios.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__audio.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__permutantes.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__directorio.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__mapa.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__papeletas-atu.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__ayuda.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-usuarios.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-preguntas.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-estadisticas.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-seguridad.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-auditoria.png"
+  },
+  {
+    "resolution": "360x800",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\360x800__admin-configuracion.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__inicio.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__login.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__registro.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__dashboard.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__examenes.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__practicas.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__practica-preguntas.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__temarios.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__audio.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__permutantes.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__directorio.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__mapa.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__papeletas-atu.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__ayuda.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-usuarios.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-preguntas.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-estadisticas.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-seguridad.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-auditoria.png"
+  },
+  {
+    "resolution": "375x812",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\375x812__admin-configuracion.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__inicio.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__login.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__registro.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__dashboard.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__examenes.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__practicas.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__practica-preguntas.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__temarios.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__audio.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__permutantes.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__directorio.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__mapa.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__papeletas-atu.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__ayuda.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-usuarios.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-preguntas.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-estadisticas.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-seguridad.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-auditoria.png"
+  },
+  {
+    "resolution": "390x844",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-estandar\\390x844__admin-configuracion.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__inicio.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__login.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__registro.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__dashboard.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__examenes.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__practicas.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__practica-preguntas.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__temarios.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__audio.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__permutantes.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__directorio.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__mapa.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__papeletas-atu.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__ayuda.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-usuarios.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-preguntas.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-estadisticas.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-seguridad.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-auditoria.png"
+  },
+  {
+    "resolution": "412x915",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\412x915__admin-configuracion.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__inicio.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__login.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__registro.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__dashboard.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__examenes.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__practicas.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__practica-preguntas.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__temarios.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__audio.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__permutantes.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__directorio.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__mapa.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__papeletas-atu.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__ayuda.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-usuarios.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-preguntas.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-estadisticas.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-seguridad.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-auditoria.png"
+  },
+  {
+    "resolution": "430x932",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\celular-grande\\430x932__admin-configuracion.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__inicio.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__login.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__registro.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__dashboard.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__examenes.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__practicas.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__practica-preguntas.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__temarios.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__audio.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__permutantes.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__directorio.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__mapa.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__papeletas-atu.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__ayuda.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-usuarios.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-preguntas.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-estadisticas.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-seguridad.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-auditoria.png"
+  },
+  {
+    "resolution": "768x1024",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\tablet\\768x1024__admin-configuracion.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "inicio",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__inicio.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "login",
+    "url": "http://127.0.0.1:4174/login",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__login.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "registro",
+    "url": "http://127.0.0.1:4174/register",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__registro.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "dashboard",
+    "url": "http://127.0.0.1:4174/",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__dashboard.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "examenes",
+    "url": "http://127.0.0.1:4174/exam",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__examenes.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "practicas",
+    "url": "http://127.0.0.1:4174/practica",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__practicas.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "practica-preguntas",
+    "url": "http://127.0.0.1:4174/practica-de-preguntas",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__practica-preguntas.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "temarios",
+    "url": "http://127.0.0.1:4174/temarios",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__temarios.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "audio",
+    "url": "http://127.0.0.1:4174/audio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__audio.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "permutantes",
+    "url": "http://127.0.0.1:4174/permutantes",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__permutantes.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "directorio",
+    "url": "http://127.0.0.1:4174/directorio",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__directorio.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "mapa",
+    "url": "http://127.0.0.1:4174/mapa",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__mapa.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "papeletas-atu",
+    "url": "http://127.0.0.1:4174/papeletas-atu",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__papeletas-atu.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "ayuda",
+    "url": "http://127.0.0.1:4174/ayuda",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__ayuda.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin",
+    "url": "http://127.0.0.1:4174/admin",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-usuarios",
+    "url": "http://127.0.0.1:4174/admin/users",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-usuarios.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-preguntas",
+    "url": "http://127.0.0.1:4174/admin/questions",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-preguntas.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-estadisticas",
+    "url": "http://127.0.0.1:4174/admin/stats",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-estadisticas.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-seguridad",
+    "url": "http://127.0.0.1:4174/admin/security",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-seguridad.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-auditoria",
+    "url": "http://127.0.0.1:4174/admin/audit",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-auditoria.png"
+  },
+  {
+    "resolution": "1366x768",
+    "page": "admin-configuracion",
+    "url": "http://127.0.0.1:4174/admin/settings",
+    "ok": true,
+    "issues": [],
+    "screenshot": "D:\\PAGINA WEB\\AscensoCIM Perú\\comparativa-mobile-final\\pc\\1366x768__admin-configuracion.png"
+  }
+]

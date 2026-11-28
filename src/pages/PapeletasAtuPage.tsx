@@ -12,7 +12,7 @@ export function PapeletasAtuPage() {
       <PageBody>
         <div className="w-full px-4">
           {!mostrarConsulta ? (
-            <div className="flex flex-col items-center justify-center min-h-[600px] space-y-8">
+            <div className="flex flex-col items-center justify-center min-h-[50vh] sm:min-h-[60vh] py-8 sm:py-12 space-y-6 sm:space-y-8 px-1">
               <h1 className="text-5xl font-bold text-blue-600">CONSULTA DE PAPELETAS</h1>
               <p className="text-xl text-gray-600 text-center max-w-2xl">
                 Consulta el estado de tus papeletas ATU utilizando el sistema del SAT
@@ -47,7 +47,7 @@ export function PapeletasAtuPage() {
                     href={SAT_CONSULTAS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-8 rounded-lg transition-colors"
+                    className="inline-flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-6 sm:px-8 rounded-lg transition-colors min-h-[48px] w-full sm:w-auto"
                   >
                     Abrir consulta en el SAT
                     <ExternalLink size={18} />

@@ -19,10 +19,10 @@ export function MapaPage() {
         <PageTitle>Mapa Jurisdiccional</PageTitle>
         <PageDescription>Ubicación y límites por comisarías</PageDescription>
       </PageHeader>
-      <PageBody className="space-y-6">
+      <PageBody className="space-y-5 sm:space-y-6">
         <div className="grid md:grid-cols-3 gap-6">
           <Card className="md:col-span-2">
-            <CardContent className="p-0 h-[600px] md:h-[750px]">
+            <CardContent className="p-0 h-[55dvh] min-h-[360px] sm:h-[65dvh] md:h-[750px]">
               <iframe
                 width="100%"
                 height="100%"

@@ -118,7 +118,7 @@ export function AdminDashboardPage() {
                 const Icon = card.icon
                 return (
                   <Card key={card.label} className="overflow-hidden">
-                    <CardContent className="p-4 md:p-6">
+                    <CardContent className="p-4 sm:p-6">
                       <div className="flex items-center gap-3 mb-3">
                         <div className={`p-2 rounded-lg ${card.bg}`}>
                           <Icon size={18} className={card.color} />

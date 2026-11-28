@@ -164,10 +164,10 @@ export function AdminUsersPage() {
         <PageTitle>Gestión de Usuarios</PageTitle>
         <PageDescription>Administrar cuentas de usuario del sistema.</PageDescription>
       </PageHeader>
-      <PageBody className="py-12 space-y-8">
+      <PageBody className="py-8 sm:py-12 space-y-8">
         {/* Error al cargar usuarios */}
         {fetchUsersError && (
-          <Card className="max-w-4xl w-full p-8">
+          <Card className="max-w-4xl w-full p-4 sm:p-6 md:p-8">
             <div className="flex items-center gap-3 mb-4">
               <div className="text-destructive">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
@@ -187,7 +187,7 @@ export function AdminUsersPage() {
 
         {/* Sección: Usuarios Pendientes */}
         {!loadingUsers && pendingUsers.length > 0 && (
-          <Card className="max-w-4xl w-full p-8">
+          <Card className="max-w-4xl w-full p-4 sm:p-6 md:p-8">
             <h3 className="text-lg font-semibold mb-4">Usuarios Pendientes de Aprobación</h3>
             <div className="space-y-3">
               {pendingUsers.map((u) => (
@@ -224,7 +224,7 @@ export function AdminUsersPage() {
         )}
 
         {/* Formulario de crear usuario */}
-        <Card className="max-w-4xl w-full p-8">
+        <Card className="max-w-4xl w-full p-4 sm:p-6 md:p-8">
           <h3 className="text-lg font-semibold mb-4">Registrar nuevo usuario</h3>
           <p className="text-sm text-muted-foreground mb-6">Ingresa el correo y contraseña para crear un usuario único.</p>
           <div className="space-y-6">
@@ -356,7 +356,7 @@ export function AdminUsersPage() {
 
         {/* Sección: Todos los Usuarios */}
         {!loadingUsers && allUsers.length > 0 && (
-          <Card className="max-w-4xl w-full p-8">
+          <Card className="max-w-4xl w-full p-4 sm:p-6 md:p-8">
             <h3 className="text-lg font-semibold mb-4">Todos los Usuarios ({allUsers.length})</h3>
             <div className="space-y-3">
               {allUsers.map((u) => (

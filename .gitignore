@@ -75,3 +75,13 @@ supabase/migrations_propuestas_lote5_1/
 
 # Temporary artifact
 -files .env .env.local .env.production
+
+# Android signing (never commit)
+android/key.properties
+android/keystore.properties
+android/app/*.keystore
+android/app/*.jks
+*.keystore
+*.jks
+*.pem
+*.p12

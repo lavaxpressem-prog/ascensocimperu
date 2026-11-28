@@ -337,7 +337,7 @@ export function PermutantesPage() {
         </div>
       </PageHeader>
 
-      <PageBody className="p-4 md:p-8">
+      <PageBody className="p-4 sm:p-6 md:p-8">
         {/* Tabs y Botón de acción */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div className="flex gap-2">
@@ -371,7 +371,7 @@ export function PermutantesPage() {
 
         {/* Formulario */}
         {showForm && (
-          <Card className="p-6 mb-6">
+          <Card className="p-4 sm:p-6 mb-4 sm:mb-6">
             <h3 className="font-semibold mb-4">
               {editingId ? 'Editar Permuta' : 'Nueva Publicación de Permuta'}
             </h3>
